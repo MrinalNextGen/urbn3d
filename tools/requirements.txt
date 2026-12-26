@@ -1,0 +1,6 @@
+imagecodecs
+numpy
+overturemaps
+pillow
+pyarrow
+shapely

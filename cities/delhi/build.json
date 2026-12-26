@@ -1,0 +1,362 @@
+{
+  "border": [1942586],
+  "towersFrom": 105,
+  "notTowers": ["Pitampura TV Tower", "Qutb Minar"],
+  "language": "hi",
+  "join": {
+    "Noida Sector 51": "Noida Sector 52",
+    "New Delhi Airport Express Terminal": "New Delhi",
+    "New Delhi (Airport Express)": "New Delhi"
+  },
+  "lines": {
+    "RED": {
+      "name": "Red",
+      "local": "रेड",
+      "colour": "#e0312b",
+      "relations": [[447214, 8037718]],
+      "first": "5:30",
+      "last": "23:00",
+      "every": [4, 6]
+    },
+    "YELLOW": {
+      "name": "Yellow",
+      "local": "येलो",
+      "colour": "#f0c000",
+      "relations": [[447210, 8037712]],
+      "first": "5:30",
+      "last": "23:00",
+      "every": [2.5, 4.5]
+    },
+    "BLUE": {
+      "name": "Blue",
+      "local": "ब्लू",
+      "colour": "#2f62d9",
+      "relations": [[8037669, 447209]],
+      "first": "5:30",
+      "last": "23:00",
+      "every": [3, 5],
+      "platforms": "34"
+    },
+    "BLUE2": {
+      "name": "Blue branch",
+      "local": "ब्लू शाखा",
+      "colour": "#5b8cf0",
+      "relations": [[2535795, 8037670]],
+      "first": "5:45",
+      "last": "23:00",
+      "every": [6, 8],
+      "platforms": "12"
+    },
+    "GREEN": {
+      "name": "Green",
+      "local": "ग्रीन",
+      "colour": "#1d9a45",
+      "relations": [[8037687, 8037666]],
+      "first": "5:45",
+      "last": "23:00",
+      "every": [5, 8],
+      "platforms": "34"
+    },
+    "GREEN2": {
+      "name": "Green branch",
+      "local": "ग्रीन शाखा",
+      "colour": "#57b86f",
+      "relations": [[2535796, 8037675]],
+      "first": "5:45",
+      "last": "23:00",
+      "every": [10, 14],
+      "platforms": "12"
+    },
+    "VIOLET": {
+      "name": "Violet",
+      "local": "वॉयलेट",
+      "colour": "#6a3fa8",
+      "relations": [[2535797, 8037705]],
+      "first": "5:30",
+      "last": "23:00",
+      "every": [4, 6],
+      "platforms": "56"
+    },
+    "ORANGE": {
+      "name": "Airport Express",
+      "local": "एयरपोर्ट एक्सप्रेस",
+      "colour": "#f07d1a",
+      "relations": [[8037715, 2535798]],
+      "first": "4:45",
+      "last": "23:30",
+      "every": [10, 15],
+      "platforms": "56",
+      "fare": "airport"
+    },
+    "PINK": {
+      "name": "Pink",
+      "local": "पिंक",
+      "colour": "#ec6fa5",
+      "relations": [[8241298, 8242437]],
+      "first": "6:00",
+      "last": "23:00",
+      "every": [5, 7],
+      "platforms": "34"
+    },
+    "MAGENTA": {
+      "name": "Magenta",
+      "local": "मैजेंटा",
+      "colour": "#c02a80",
+      "relations": [[8385429, 8385430]],
+      "first": "6:00",
+      "last": "23:00",
+      "every": [5, 7],
+      "platforms": "34"
+    },
+    "MAGENTA2": {
+      "name": "Magenta, north",
+      "local": "मैजेंटा, उत्तर",
+      "colour": "#d45a9f",
+      "relations": [[20300114, 20300115]],
+      "first": "6:00",
+      "last": "22:30",
+      "every": [10, 13],
+      "platforms": "12"
+    },
+    "GREY": {
+      "name": "Grey",
+      "local": "ग्रे",
+      "colour": "#8a949c",
+      "relations": [[3537978, 8051592]],
+      "first": "6:00",
+      "last": "23:00",
+      "every": [8, 12],
+      "platforms": "34"
+    },
+    "AQUA": {
+      "name": "Aqua (Noida)",
+      "local": "एक्वा",
+      "colour": "#2cb5b0",
+      "relations": [[9268569, 9268568]],
+      "first": "6:00",
+      "last": "22:00",
+      "every": [8, 10],
+      "fare": "noida"
+    },
+    "RAPID": {
+      "name": "Rapid Metro",
+      "local": "रैपिड मेट्रो",
+      "colour": "#6f7f8f",
+      "relations": [[4481323, 7890002]],
+      "first": "6:05",
+      "last": "22:00",
+      "every": [5, 8],
+      "fare": "rapid",
+      "platforms": "34"
+    }
+  },
+  "fares": {
+    "all": [
+      [2, 11],
+      [5, 21],
+      [12, 32],
+      [21, 43],
+      [32, 54],
+      [999, 64]
+    ],
+    "airport": [
+      [2, 11],
+      [5, 21],
+      [12, 43],
+      [17, 54],
+      [21, 64],
+      [99, 75]
+    ],
+    "noida": [
+      [2, 11],
+      [6, 21],
+      [12, 32],
+      [21, 42],
+      [99, 52]
+    ],
+    "rapid": [[99, 20]]
+  },
+  "places": [
+    ["India Gate", "Sight", 28.61291, 77.22946, "Kartavya Path"],
+    ["Red Fort", "Sight", 28.65616, 77.24101, "Lal Qila"],
+    ["Qutub Minar", "Sight", 28.5244, 77.1855, "Qutb Minar"],
+    ["Lotus Temple", "Sight", 28.55351, 77.25882, ""],
+    ["Humayun's Tomb", "Sight", 28.5933, 77.25075, ""],
+    ["Rashtrapati Bhavan", "Sight", 28.61435, 77.19965, "President's House"],
+    ["Parliament House", "Sight", 28.6175, 77.2093, "Sansad Bhavan"],
+    ["Jama Masjid", "Sight", 28.6507, 77.2334, ""],
+    ["Akshardham Temple", "Temple", 28.6127, 77.2773, ""],
+    ["Connaught Place", "Market", 28.6315, 77.2167, "CP|Rajiv Chowk"],
+    ["Chandni Chowk Market", "Market", 28.6562, 77.23, ""],
+    ["Hauz Khas Village", "Market", 28.5535, 77.194, ""],
+    ["Indira Gandhi International Airport", "Airport", 28.5553, 77.085, "IGI|DEL|T3|Terminal 3"],
+    ["Sarojini Nagar Market", "Market", 28.5775, 77.196, ""],
+    ["Lodhi Garden", "Park", 28.5933, 77.2197, "Lodi"],
+    ["Arun Jaitley Stadium", "Stadium", 28.6379, 77.2431, "Feroz Shah Kotla"],
+    ["Bharat Mandapam", "Sight", 28.6175, 77.241, "Pragati Maidan"]
+  ],
+  "alias": {
+    "Rajiv Chowk": "Connaught Place|CP",
+    "Dilli Haat - INA": "INA",
+    "Sikanderpur": "Sikandarpur"
+  },
+  "known": [
+    "New Delhi",
+    "Connaught Place",
+    "Karol Bagh",
+    "Chandni Chowk",
+    "Civil Lines",
+    "Rohini",
+    "Pitampura",
+    "Dwarka",
+    "Janakpuri",
+    "Rajouri Garden",
+    "Hauz Khas",
+    "Saket",
+    "Vasant Kunj",
+    "Greater Kailash",
+    "Lajpat Nagar",
+    "Nehru Place",
+    "Okhla",
+    "Mayur Vihar",
+    "Laxmi Nagar",
+    "Shahdara",
+    "Preet Vihar",
+    "Noida",
+    "Najafgarh",
+    "Paschim Vihar",
+    "Defence Colony",
+    "Chanakyapuri",
+    "Mehrauli",
+    "Narela",
+    "Burari",
+    "Vasant Vihar",
+    "Gurugram",
+    "Indirapuram",
+    "Vaishali"
+  ],
+  "names": [
+    ["Yamuna", "", "यमुना", 28.62, 77.262, 1, "water"],
+    ["Delhi Airport", "", "दिल्ली एयरपोर्ट", 28.5553, 77.0999, 1, "field"],
+    ["The Ridge", "", "रिज", 28.61, 77.17, 2, "green"],
+    ["Lodhi Garden", "", "लोधी गार्डन", 28.5933, 77.2197, 3, "green"],
+    ["India Gate", "", "इंडिया गेट", 28.61291, 77.22946, 2, "sight"],
+    ["Red Fort", "", "लाल किला", 28.65616, 77.24101, 2, "sight"],
+    ["Qutub Minar", "", "कुतुब मीनार", 28.5244, 77.1855, 2, "sight"],
+    ["Lotus Temple", "", "लोटस टेंपल", 28.55351, 77.25882, 2, "sight"],
+    ["Humayun's Tomb", "", "हुमायूँ का मकबरा", 28.5933, 77.25075, 2, "sight"],
+    ["Rashtrapati Bhavan", "", "राष्ट्रपति भवन", 28.61435, 77.19965, 2, "sight"],
+    ["Jama Masjid", "", "जामा मस्जिद", 28.6507, 77.2334, 3, "sight"],
+    ["Akshardham", "", "अक्षरधाम", 28.6127, 77.2773, 2, "sight"]
+  ],
+  "hindi": {
+    "Madhuban Chowk": "मधुबन चौक",
+    "Noida Sector 15": "नोएडा सेक्टर 15",
+    "Noida Sector 34": "नोएडा सेक्टर 34",
+    "Noida Sector 52": "नोएडा सेक्टर 52",
+    "Noida Sector 61": "नोएडा सेक्टर 61",
+    "Noida Sector 59": "नोएडा सेक्टर 59",
+    "Noida Sector 62": "नोएडा सेक्टर 62",
+    "Sector 55–56": "सेक्टर 55–56",
+    "Sector 54 Chowk": "सेक्टर 54 चौक",
+    "Sector 53-54": "सेक्टर 53–54",
+    "Sector 42-43": "सेक्टर 42–43",
+    "DLF Phase 1": "डीएलएफ़ फ़ेज़ 1",
+    "DLF Phase 2": "डीएलएफ़ फ़ेज़ 2",
+    "Belvedere Towers": "बेल्वेडियर टावर्स",
+    "Cyber City": "साइबर सिटी",
+    "Moulsari Avenue Station": "मौलसरी एवेन्यू",
+    "Phase 3 Station": "फ़ेज़ 3"
+  },
+  "terminals": {
+    "outlines": {
+      "t3": 51419058,
+      "t3South": 51419062,
+      "t3North": 51419112,
+      "t3Forecourt": 190246694,
+      "t3Parking": 168861278,
+      "t3Station": 168861272,
+      "t3Walk": 168861273,
+      "t2": 35261858,
+      "t2Front": 1182645562,
+      "t2Canopy": 1182646852,
+      "t1": 1429256812,
+      "t1Side": 1429438390
+    },
+    "others": [461792408, 461792410, 1182645563, 1182645564, 901269197, 1569657306],
+    "landside": [
+      [
+        [-13005, 8180],
+        [-12985, 8086],
+        [-12900, 7990],
+        [-12760, 8000],
+        [-12700, 8045],
+        [-12555, 8155],
+        [-12400, 8200],
+        [-12300, 8700],
+        [-12590, 8745],
+        [-12860, 8680],
+        [-12760, 8562],
+        [-12922, 8290],
+        [-13010, 8335]
+      ],
+      [
+        [-9480, 7000],
+        [-9480, 7240],
+        [-9370, 7252],
+        [-9337, 7546],
+        [-9454, 7716],
+        [-9491, 7700],
+        [-9545, 7760],
+        [-9500, 7900],
+        [-9100, 7900],
+        [-9100, 7000]
+      ]
+    ],
+    "areas": [
+      [
+        "asphalt",
+        [
+          [-12849, 8222],
+          [-12667, 8532],
+          [-12757, 8585],
+          [-12939, 8274]
+        ]
+      ],
+      [
+        "paving",
+        [
+          [-12869, 8305],
+          [-12732, 8540],
+          [-12723, 8523],
+          [-12851, 8304]
+        ]
+      ],
+      [
+        "asphalt",
+        [
+          [-9372, 7246],
+          [-9284, 7228],
+          [-9274, 7500],
+          [-9300, 7545],
+          [-9440, 7765],
+          [-9478, 7745],
+          [-9454, 7716],
+          [-9337, 7546]
+        ]
+      ],
+      [
+        "asphalt",
+        [
+          [-12745, 8020],
+          [-12600, 8128],
+          [-12636, 8212],
+          [-12665, 8214],
+          [-12770, 8118],
+          [-12780, 8050]
+        ]
+      ]
+    ],
+    "wide": 0.5
+  }
+}
