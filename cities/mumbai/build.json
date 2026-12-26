@@ -1,0 +1,305 @@
+{
+  "border": [7964375, 7964376],
+  "towersFrom": 165,
+  "notTowers": ["khairunnisa heights", "Edvin B block", "Antilia", "DB Woods"],
+  "huts": [
+    [
+      [19.04518, 72.84682],
+      [19.04564, 72.84834],
+      [19.04658, 72.85138],
+      [19.04708, 72.85214],
+      [19.04817, 72.85342],
+      [19.04839, 72.85489],
+      [19.04803, 72.85879],
+      [19.04785, 72.85974],
+      [19.04672, 72.86211],
+      [19.04555, 72.86183],
+      [19.0441, 72.86088],
+      [19.04256, 72.85993],
+      [19.04067, 72.8586],
+      [19.0394, 72.85784],
+      [19.0385, 72.85736],
+      [19.03705, 72.85632],
+      [19.03809, 72.85385],
+      [19.03895, 72.85223],
+      [19.04139, 72.85043],
+      [19.04311, 72.84881],
+      [19.04374, 72.84843],
+      [19.04374, 72.84682]
+    ]
+  ],
+  "models": [[19.06772, 72.86485, 40]],
+  "offices": {
+    "area": [19.05806, 72.85884, 19.07075, 72.87067],
+    "least": 800,
+    "names": {
+      "IL&FS": [19.06297, 72.86055],
+      "Trident": [19.06678, 72.86796],
+      "Bharat Diamond Bourse": [19.06542, 72.86373],
+      "US Consulate": [19.0651, 72.8684],
+      "Godrej BKC": [19.05955, 72.86518],
+      "Wockhardt Towers": [19.06158, 72.86004],
+      "NABARD": [19.0642, 72.86243],
+      "Passport Office": [19.06257, 72.86862]
+    },
+    "heights": {
+      "IL&FS": 50,
+      "ICICI Bank": 46,
+      "Trident": 46,
+      "Bharat Diamond Bourse": 38,
+      "US Consulate": 24,
+      "Godrej BKC": 82,
+      "One BKC": 74,
+      "The Capital": 74,
+      "Jio World Offices": 62,
+      "Jio World Convention Centre": 30,
+      "Nita Mukesh Ambani Cultural Centre": 34,
+      "Jio World Residences": 96,
+      "National Stock Exchange": 44,
+      "Securities Exchange Board of India": 40,
+      "Parinee Cresenzo": 84,
+      "First International Financial Center": 62,
+      "Laxmi Tower": 42,
+      "Wockhardt Towers": 46,
+      "NABARD": 40,
+      "Passport Office": 28,
+      "State Bank of India": 36,
+      "Sharad Pawar Indoor Cricket Academy": 16,
+      "Signature Island": 86,
+      "Shankarrao Chavhan Bhavan": 26
+    },
+    "not": ["Mumbai BKC"]
+  },
+  "language": "mr",
+  "join": {
+    "D. N. Nagar": "Andheri (West)",
+    "Western Express Highway": "Gundavali"
+  },
+  "lines": {
+    "BLUE": {
+      "name": "Line 1",
+      "local": "मार्गिका १",
+      "colour": "#1f7fd1",
+      "relations": [[3808111, 7684032]],
+      "first": "5:30",
+      "last": "23:45",
+      "every": [3.5, 6],
+      "fare": "one"
+    },
+    "YELLOW": {
+      "name": "Line 2A",
+      "local": "मार्गिका २अ",
+      "colour": "#e8b400",
+      "relations": [[13989912, 13989913]],
+      "first": "5:50",
+      "last": "23:00",
+      "every": [6, 9],
+      "fare": "mmrda"
+    },
+    "YELLOW2": {
+      "name": "Line 2B",
+      "local": "मार्गिका २ब",
+      "colour": "#f2cf3c",
+      "relations": [[20403808, 20403809]],
+      "first": "6:00",
+      "last": "22:30",
+      "every": [10, 12],
+      "fare": "mmrda"
+    },
+    "RED": {
+      "name": "Lines 7 and 9",
+      "local": "मार्गिका ७ आणि ९",
+      "colour": "#d8342c",
+      "relations": [
+        [13989914, 13989915],
+        [20403865, 20403864]
+      ],
+      "first": "5:50",
+      "last": "23:00",
+      "every": [6, 9],
+      "fare": "mmrda",
+      "platforms": "34"
+    },
+    "AQUA": {
+      "name": "Line 3",
+      "local": "मार्गिका ३",
+      "colour": "#19a5a0",
+      "relations": [[7898597, 17876723]],
+      "first": "5:55",
+      "firstSunday": "6:30",
+      "last": "22:30",
+      "every": [6.5, 7.5],
+      "fare": "three",
+      "platforms": "34"
+    }
+  },
+  "fares": {
+    "one": [
+      [2, 10],
+      [5, 20],
+      [8, 30],
+      [99, 40]
+    ],
+    "mmrda": [
+      [3, 10],
+      [12, 20],
+      [18, 30],
+      [24, 40],
+      [30, 50],
+      [99, 60]
+    ],
+    "three": [
+      [3, 10],
+      [12, 20],
+      [18, 30],
+      [24, 40],
+      [30, 50],
+      [36, 60],
+      [99, 70]
+    ]
+  },
+  "places": [
+    ["Gateway of India", "Sight", 18.92198, 72.83465, "Colaba"],
+    ["Chhatrapati Shivaji Maharaj Terminus", "Railway station", 18.94017, 72.8354, "CSMT|CST|VT|Victoria Terminus"],
+    ["Marine Drive", "Sight", 18.9432, 72.823, "Queen's Necklace"],
+    ["Haji Ali Dargah", "Sight", 18.98275, 72.80895, "Haji Ali"],
+    ["Wankhede Stadium", "Stadium", 18.93886, 72.82573, ""],
+    ["Siddhivinayak Temple", "Temple", 19.0169, 72.83045, "Prabhadevi"],
+    ["Juhu Beach", "Sight", 19.0988, 72.8265, "Juhu"],
+    ["Bandra Worli Sea Link", "Sight", 19.03, 72.8156, "Sea Link"],
+    ["Bandra Kurla Complex", "Office", 19.066, 72.866, "BKC"],
+    ["Chhatrapati Shivaji Maharaj International Airport", "Airport", 19.0974, 72.8745, "Mumbai Airport|BOM|T2|Terminal 2"],
+    ["Dharavi", "Area", 19.0402, 72.8508, ""],
+    ["Powai Lake", "Park", 19.1254, 72.9052, "Powai"],
+    ["Sanjay Gandhi National Park", "Park", 19.2147, 72.9106, "SGNP|Borivali National Park"],
+    ["Mount Mary Basilica", "Sight", 19.0465, 72.8224, "Bandra"],
+    ["Nariman Point", "Area", 18.9256, 72.8242, ""],
+    ["Colaba Causeway", "Market", 18.9182, 72.83, ""]
+  ],
+  "rename": {
+    "Chhatrapati Shivaji Maharaj International Airport - T2": "Airport T2",
+    "Chhatrapati Shivaji Maharaj International Airport - T1": "Airport T1",
+    "Chhatrapati Shivaji Maharaj Terminus": "CSMT",
+    "Jagannath Shankar Sheth Metro": "Jagannath Shankar Sheth"
+  },
+  "alias": {
+    "Andheri (West)": "DN Nagar|D N Nagar",
+    "Gundavali": "WEH|Western Express Highway",
+    "Airport T2": "International Airport",
+    "CSMT": "VT|CST|Chhatrapati Shivaji Maharaj Terminus",
+    "Jagannath Shankar Sheth": "Mumbai Central",
+    "Bandra Kurla Complex": "BKC"
+  },
+  "known": [
+    "Colaba",
+    "Fort",
+    "Marine Lines",
+    "Malabar Hill",
+    "Byculla",
+    "Worli",
+    "Lower Parel",
+    "Dadar",
+    "Mahim",
+    "Dharavi",
+    "Bandra West",
+    "Khar West",
+    "Santacruz West",
+    "Juhu",
+    "Vile Parle West",
+    "Andheri West",
+    "Andheri East",
+    "Jogeshwari",
+    "Goregaon West",
+    "Malad West",
+    "Kandivali West",
+    "Borivali West",
+    "Dahisar",
+    "Mira Road",
+    "Kurla",
+    "Ghatkopar West",
+    "Powai",
+    "Vikhroli",
+    "Bhandup",
+    "Mulund West",
+    "Thane",
+    "Chembur",
+    "Govandi",
+    "Vashi",
+    "Airoli",
+    "Sion",
+    "Wadala",
+    "Parel"
+  ],
+  "names": [
+    ["Arabian Sea", "अरबी समुद्र", "अरब सागर", 19.03, 72.79, 1, "water"],
+    ["Mahim Bay", "माहीम उपसागर", "माहिम खाड़ी", 19.036, 72.832, 2, "water"],
+    ["Powai Lake", "पवई तलाव", "पवई झील", 19.127, 72.904, 2, "water"],
+    ["Vihar Lake", "विहार तलाव", "विहार झील", 19.148, 72.91, 2, "water"],
+    ["Sanjay Gandhi National Park", "संजय गांधी राष्ट्रीय उद्यान", "संजय गांधी राष्ट्रीय उद्यान", 19.2147, 72.9106, 1, "green"],
+    ["Mumbai Airport", "मुंबई विमानतळ", "मुंबई एयरपोर्ट", 19.0915, 72.866, 1, "field"],
+    ["Gateway of India", "गेटवे ऑफ इंडिया", "गेटवे ऑफ इंडिया", 18.92198, 72.83465, 2, "sight"],
+    ["CSMT", "छत्रपती शिवाजी महाराज टर्मिनस", "छत्रपति शिवाजी महाराज टर्मिनस", 18.94017, 72.8354, 2, "sight"],
+    ["Haji Ali", "हाजी अली", "हाजी अली", 18.98275, 72.80895, 2, "sight"],
+    ["Sea Link", "सागरी सेतू", "सी लिंक", 19.03, 72.8156, 2, "sight"],
+    ["Wankhede Stadium", "वानखेडे स्टेडियम", "वानखेड़े स्टेडियम", 18.93886, 72.82573, 3, "sight"],
+    ["Siddhivinayak Temple", "सिद्धिविनायक मंदिर", "सिद्धिविनायक मंदिर", 19.0169, 72.83045, 3, "sight"]
+  ],
+  "terminals": {
+    "outlines": { "t2": 315613914, "t1": 61569813, "parking": 436222501, "tentsNorth": 569614980, "tentsSouth": 569614982 },
+    "others": [59395139],
+    "paved": 330,
+    "landside": [
+      [
+        [200, -4900],
+        [760, -4900],
+        [760, -4460],
+        [690, -4436],
+        [655, -4350],
+        [640, -4330],
+        [325, -4330],
+        [285, -4340],
+        [250, -4440],
+        [200, -4440]
+      ],
+      [
+        [-1484, -3584],
+        [-1720, -3588],
+        [-1720, -3640],
+        [-1806, -3640],
+        [-1820, -3572],
+        [-1990, -3572],
+        [-1990, -3990],
+        [-1330, -3990],
+        [-1200, -3850],
+        [-1290, -3770],
+        [-1360, -3786],
+        [-1392, -3742],
+        [-1466, -3614]
+      ]
+    ],
+    "areas": [
+      [
+        "asphalt",
+        [
+          [245, -4522],
+          [692, -4522],
+          [692, -4330],
+          [245, -4330]
+        ]
+      ],
+      [
+        "paving",
+        [
+          [-1592, -3592],
+          [-1484, -3588],
+          [-1394, -3738],
+          [-1360, -3784],
+          [-1402, -3800],
+          [-1560, -3712],
+          [-1600, -3650]
+        ]
+      ]
+    ],
+    "wide": 0.6
+  }
+}
