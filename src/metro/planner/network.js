@@ -1,4 +1,8 @@
 export const MAX_TRAINS = 4;
+// Where many lines share their tracks there are thousands of ways to combine them, and nobody can wait for all to be compared
+const MOST_CHAINS = 120,
+  LOOKED_AT = 3000,
+  CHANGE = 1500; // metres of way that a change is worth when the best are picked
 
 export function makeNetwork(data, { cardDiscount = { busy: 0.05, quiet: 0.1 } } = {}) {
   const stations = data.st.map(([id, name, full, kn, x, z, underground, alias, hi], i) => ({
@@ -43,14 +47,15 @@ export function makeNetwork(data, { cardDiscount = { busy: 0.05, quiet: 0.1 } } 
   };
 
   // every order of lines between two stations that never uses a line twice, as [[line, from, to]...]
-  const findChains = (from, to) => {
+  const findChains = (from, to, most) => {
     const found = [];
     const extend = (station, usedLines, legs) => {
       for (const line of station.lines) {
+        if (found.length >= LOOKED_AT) return;
         if (usedLines.includes(line)) continue;
         const reach = (next) => [...legs, [line, station.i, next.i]];
         if (to.lines.includes(line)) found.push(reach(to));
-        else if (legs.length < MAX_TRAINS - 1)
+        else if (legs.length < most - 1)
           for (const next of stationsOn[line])
             if (next !== station && next.lines.length > 1 && !legs.some((leg) => leg[1] == next.i))
               extend(next, [...usedLines, line], reach(next));
@@ -59,10 +64,23 @@ export function makeNetwork(data, { cardDiscount = { busy: 0.05, quiet: 0.1 } } 
     extend(from, [], []);
     return found;
   };
+  const metresOf = (chain) =>
+    chain.reduce((sum, [, a, b]) => sum + CHANGE + Math.hypot(stations[a].x - stations[b].x, stations[a].z - stations[b].z), 0);
+  // all of them, or the shortest ones of those with as few trains as there have to be
+  const bestChains = (from, to) => {
+    let found = [];
+    for (let most = 1; most <= MAX_TRAINS; most++) {
+      found = findChains(from, to, most);
+      if (found.length <= MOST_CHAINS) continue;
+      const metres = new Map(found.map((chain) => [chain, metresOf(chain)]));
+      return found.sort((a, b) => metres.get(a) - metres.get(b)).slice(0, MOST_CHAINS);
+    }
+    return found;
+  };
   const chainCache = new Map();
   const chains = (from, to) => {
     const key = from.i * 1000 + to.i;
-    if (!chainCache.has(key)) chainCache.set(key, findChains(from, to));
+    if (!chainCache.has(key)) chainCache.set(key, bestChains(from, to));
     return chainCache.get(key);
   };
 

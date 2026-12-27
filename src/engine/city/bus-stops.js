@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITY } from '../../core/city.js';
+import { LEFT } from '../../core/country.js';
 import { box, linearColour, merge } from '../geometry.js';
 import { ORDER } from '../measures.js';
 import standVertex from '../shaders/street-lamp.vert.glsl?raw';
@@ -50,12 +51,12 @@ export function makeBusStops({ makeMaterial, addMesh, throwShadow, camera, warm 
     if (!best) return;
     const { street, dirX, dirZ, x, z, along } = best,
       isRight = (stop.x - x) * -dirZ + (stop.z - z) * dirX > 0,
-      forwards = street.isOneWay || !isRight ? 1 : -1,
+      forwards = street.isOneWay || isRight == LEFT < 0 ? 1 : -1,
       [ahead, side] = [dirX * forwards, dirZ * forwards],
-      aside = street.halfWidth + 0.35;
+      aside = LEFT * (street.halfWidth + 0.35);
     if (along < 12 || along > street.length - 12) return;
-    // to the left of those who go that way, and it looks at them
-    Object.assign(stop, { street, x: x + side * aside, z: z - ahead * aside, wayX: -ahead, wayZ: -side });
+    // on the side of those who go that way
+    Object.assign(stop, { street, x: x + side * aside, z: z - ahead * aside, wayX: -ahead * LEFT, wayZ: -side * LEFT });
     (street.stops ??= []).push({ along: along + forwards * 4, forwards });
   };
   let shown = [];

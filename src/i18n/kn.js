@@ -354,6 +354,8 @@ export default {
     'Auto at that time': 'ಆ ಸಮಯದಲ್ಲಿ ಆಟೋ',
     'Auto now': 'ಈಗ ಆಟೋ',
     'Train times': 'ರೈಲು ಸಮಯಗಳು',
+    Drive: 'ಚಾಲನೆ ಮಾಡಿ',
+    'The metro is a long way round for this trip.': 'ಈ ಪ್ರಯಾಣಕ್ಕೆ ಮೆಟ್ರೊ ತುಂಬಾ ಸುತ್ತು.',
     'The metro is a long way round for this trip. An auto all the way takes about {time} and costs ₹{n}.':
       'ಈ ಪ್ರಯಾಣಕ್ಕೆ ಮೆಟ್ರೊ ತುಂಬಾ ಸುತ್ತು. ಪೂರ್ತಿ ಆಟೋದಲ್ಲಿ ಸುಮಾರು {time}, ₹{n} ಆಗುತ್ತದೆ.',
     'The next train leaves in {time}.': 'ಮುಂದಿನ ರೈಲಿಗೆ ಇನ್ನು {time}.',

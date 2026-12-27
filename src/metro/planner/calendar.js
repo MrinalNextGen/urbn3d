@@ -1,12 +1,13 @@
+import { secondsAhead } from '../../core/country.js';
+
 export const DAY = 86400;
-const IST_OFFSET = 5.5 * 3600,
-  SERVICE_BY_WEEKDAY = ['sunday', 'monday', 'weekday', 'weekday', 'weekday', 'weekday', 'weekday'];
+const SERVICE_BY_WEEKDAY = ['sunday', 'monday', 'weekday', 'weekday', 'weekday', 'weekday', 'weekday'];
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// days since 1 January 1970, and seconds after midnight, both in India
+// days since 1 January 1970, and seconds after midnight, both where the city is
 export const now = () => {
-  const seconds = Math.floor(Date.now() / 1000) + IST_OFFSET;
+  const seconds = Math.floor(Date.now() / 1000) + secondsAhead();
   return { day: Math.floor(seconds / DAY), t: seconds % DAY };
 };
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LEFT } from '../../core/country.js';
 import { box, merge } from '../geometry.js';
 import { ORDER } from '../measures.js';
 import signalVertex from '../shaders/signal.vert.glsl?raw';
@@ -60,7 +61,7 @@ export function makeSignals({ makeMaterial, addMesh, throwShadow, camera, unifor
       geometry,
       makeMaterial(signalVertex, solidFragment, {
         side: THREE.DoubleSide,
-        defines: { GREEN: GREEN.toFixed(1), AMBER: AMBER.toFixed(1), ROUND: ROUND.toFixed(1) },
+        defines: { GREEN: GREEN.toFixed(1), AMBER: AMBER.toFixed(1), ROUND: ROUND.toFixed(1), LEFT: LEFT.toFixed(1) },
       }),
       ORDER.THINGS,
     ),
@@ -103,8 +104,8 @@ export function makeSignals({ makeMaterial, addMesh, throwShadow, camera, unifor
         const { x, z, dirX, dirZ } = placeOn(street, along),
           [ahead, side] = [dirX * forwards, dirZ * forwards];
         if (Math.hypot(x - focus.x, z - focus.z) > SEEN_FROM * 1.6) continue;
-        const kerb = street.halfWidth - 0.9;
-        stands.setXYZW(count, x + (side + 0) * kerb + ahead * 2.4, z - ahead * kerb + side * 2.4, ahead, side);
+        const kerb = LEFT * (street.halfWidth - 0.9);
+        stands.setXYZW(count, x + side * kerb + ahead * 2.4, z - ahead * kerb + side * 2.4, ahead, side);
         phases.setX(count, phase);
         count++;
       }

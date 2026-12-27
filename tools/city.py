@@ -26,6 +26,17 @@ class City:
     def contains(self, x, z):
         return self.west < x < self.east and self.north < z < self.south
 
+    def longest_part(self, places):
+        """Of a line that leaves the city: from where to where the most places in a row lie inside, as a slice"""
+        best, start = slice(0, 0), 0
+        for i, place in enumerate([*places, None]):
+            if place and self.contains(*place):
+                continue
+            if i - start > best.stop - best.start:
+                best = slice(start, i)
+            start = i + 1
+        return best
+
 
 def read_city(id):
     return City(id)

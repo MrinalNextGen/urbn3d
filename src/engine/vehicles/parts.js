@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { floats } from '../geometry.js';
 
-// Vehicles look along x and stand on y = 0. Left is -z: that is the side of the kerb and of the doors in India
+// Vehicles look along x and stand on y = 0. Left is -z: that is the side of the kerb and of the doors where people drive on the left
 
 export const PAINT = [-1, 0, 0], // each vehicle has its own
   GLASS = [0.02, 0.025, 0.03],

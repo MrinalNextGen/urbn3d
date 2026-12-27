@@ -1,4 +1,5 @@
 import { CITY } from '../core/city.js';
+import { CURRENCY, IS_SOUTH_ASIA } from '../core/country.js';
 import { network, planner } from '../state.js';
 import { t, tn, lang, locale } from '../i18n/index.js';
 import { esc } from './base.js';
@@ -30,10 +31,14 @@ export const dayName = (day) => {
   const options = { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' };
   return planner.date(day).toLocaleDateString(locale(), options);
 };
+/** A price with its sign, or nothing where the city has none, see core/country.js */
+export const money = (amount) => (CURRENCY ? CURRENCY + amount : '');
 export const fareText = ([low, high] = []) => {
-  if (!high) return '';
-  return low == high ? `₹${low}` : t('₹{a} to ₹{b}', { a: low, b: high });
+  if (!high || !CURRENCY) return '';
+  return low == high ? money(low) : t('₹{a} to ₹{b}', { a: low, b: high });
 };
+/** What an auto costs. The rate is that of India: for a taxi elsewhere nobody has looked it up */
+export const autoFareText = (fare) => (IS_SOUTH_ASIA ? fareText(fare) : '');
 export const frequency = (interval) => (interval < 4 ? t('every few minutes') : t('about every {n} min', { n: interval }));
 export const orList = (items) =>
   items.length > 1 ? t('{a} or {b}', { a: items.slice(0, -1).join(', '), b: items.at(-1) }) : items[0];

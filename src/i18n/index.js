@@ -1,4 +1,5 @@
 import { CITY } from '../core/city.js';
+import { CURRENCY, IS_SOUTH_ASIA } from '../core/country.js';
 
 // The English text is the key. Kannada, Telugu, Marathi and Hindi have a file here where there is one; a city may change single texts
 const FILES = { kn: () => import('./kn.js'), hi: () => import('./hi.js') };
@@ -7,7 +8,16 @@ export let lang = 'en';
 export const LANGS = CITY.languages;
 
 const fill = (text, values) => (values ? text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match) : text);
-export const t = (text, values) => fill(CITY.words?.[lang]?.[text] ?? dictionary?.words[text] ?? text, values);
+// the texts are written for India: elsewhere an auto is a taxi, and the price has another sign
+const forCountry = (text) =>
+  IS_SOUTH_ASIA
+    ? text
+    : text
+        .replace(/\b(a)n auto\b/gi, '$1 taxi')
+        .replace(/\bauto\b/g, 'taxi')
+        .replace(/\bAuto\b/g, 'Taxi');
+export const t = (text, values) =>
+  fill(forCountry(CITY.words?.[lang]?.[text] ?? dictionary?.words[text] ?? text).replaceAll('₹', CURRENCY), values);
 export const tn = (one, many, n, values) => t(n == 1 ? one : many, { n, ...values });
 
 let placeNames = new Map(); // English name -> [Kannada, Hindi]
@@ -37,7 +47,7 @@ export const placeName = (name) => {
   );
 };
 export const signText = (text) => (dictionary ? text.split('/').map(placeName).join('/') : text);
-export const locale = () => `${lang}-IN`;
+export const locale = () => (lang == 'en' ? `en-${CITY.country ?? 'IN'}` : `${lang}-IN`);
 
 let lastRequest = 0;
 // resolves to false when another language was asked for meanwhile

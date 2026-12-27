@@ -1,3 +1,4 @@
+import { LEFT } from '../../core/country.js';
 import { door, makeBus, modernFront, plainFront, rear, wear, windows } from './buses.js';
 import { makeCar, makeVan } from './cars.js';
 import { MATT } from './sheets.js';
@@ -44,11 +45,12 @@ export const makeCityBus = ({
           around(p);
           for (const [points, colour] of shapes) p.area(points, colour, MATT);
           const [low, up] = isLow ? [1.34, isDouble ? 2.14 : 2.5] : [1.42, 2.36],
-            front = p.isLeft ? half - 1.6 : half - 0.7,
+            isAtKerb = p.isLeft == LEFT > 0,
+            front = isAtKerb ? half - 1.6 : half - 0.7,
             open = { isOpen: !isLow, frame: '#aeb2ae' };
           windows(p, -half + 0.45, front, low, up, Math.round(length * (isLow ? 0.56 : 0.68)), open);
           if (isDouble) windows(p, -half + 0.45, half - 0.35, 2.86, 3.9, Math.round(length * 0.6));
-          if (p.isLeft) {
+          if (isAtKerb) {
             door(p, half - 1.45, half - 0.35, 0.4, isDouble ? 2.2 : up + 0.05, doorColour);
             if (kind == 'low') door(p, -0.95, 0.45, 0.4, up + 0.05, doorColour);
             else door(p, -half + 0.4, -half + 1.35, 0.4, isDouble ? 2.2 : up + 0.05, doorColour);

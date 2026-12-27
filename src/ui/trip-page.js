@@ -1,3 +1,4 @@
+import { CURRENCY, IS_SOUTH_ASIA } from '../core/country.js';
 import { network, planner, scene, state, DAY } from '../state.js';
 import { t, tn, stationName } from '../i18n/index.js';
 import { esc } from './base.js';
@@ -10,7 +11,9 @@ import {
   minutesShort,
   distance,
   dayName,
+  autoFareText,
   fareText,
+  money,
   commaList,
   changeCount,
   badge,
@@ -112,7 +115,7 @@ const advantages = (way) => {
     lessWalking = best.walk - way.walk;
   return [
     faster > 2 && t('{n} min faster', { n: faster }),
-    cheaper > 0 && t('₹{n} cheaper', { n: cheaper }),
+    cheaper > 0 && CURRENCY && t('₹{n} cheaper', { n: cheaper }),
     fewerChanges > 0 && tn('{n} change less', '{n} changes less', fewerChanges),
     lessWalking > 3 && t('{n} min less walking', { n: lessWalking }),
   ]
@@ -127,7 +130,7 @@ const otherWaysHtml = () => {
       details = i ? advantages(way) : t('Best mix of time, price, walking and changes');
     return (
       `<button class="row way" data-way="${i}"><span><b>${name}</b><small>${details}</small></span>` +
-      `<span class="digits"><b>${duration(way.minutes * 60)}</b><small>₹${way.fare}</small></span></button>`
+      `<span class="digits"><b>${duration(way.minutes * 60)}</b><small>${money(way.fare)}</small></span></button>`
     );
   });
   if (rows.length < 2) return '';
@@ -137,7 +140,7 @@ const otherWaysHtml = () => {
 const autoRow = ({ km, auto, fare }, title) =>
   `<div class="list"><div class="row way static"><span><b>${title}</b>` +
   `<small>${t('No metro, {far}', { far: distance(km * 1000) })}</small></span>` +
-  `<span class="digits"><b>${duration(auto * 60)}</b><small>₹${fare}</small></span></div></div>`;
+  `<span class="digits"><b>${duration(auto * 60)}</b><small>${autoFareText([fare, fare])}</small></span></div></div>`;
 
 // a line being built that will stop closer to a place
 const upcomingNote = (candidates) => {
@@ -227,13 +230,13 @@ const timesHtml = ({ trips }) => {
 const priceHtml = (trip, connections) => {
   const onRoad = connections.filter(({ fare }) => fare),
     byCard = Math.round(trip.cardFare),
-    metro = t('Metro ₹{n}', { n: trip.fare }) + (byCard < trip.fare ? ', ' + t('or ₹{n} by card', { n: byCard }) : ''),
-    fares = onRoad
-      .filter(({ fare }) => fareText(fare))
-      .map(({ mode, fare }) => t(mode == 'bus' ? 'Bus {x}' : 'Auto {x}', { x: fareText(fare) })),
-    isUnknown = fares.length < onRoad.length; // the bus timetable has no price for some routes
-  const parts = [metro, ...fares, ...(isUnknown ? [t('Bus fare extra')] : [])];
-  return `<p class="quiet digits">${parts.join('. ')}.${onRoad.length ? ' ' + t('Times on the road are averages for this hour.') : ''}</p>`;
+    metro =
+      CURRENCY && t('Metro ₹{n}', { n: trip.fare }) + (byCard < trip.fare ? ', ' + t('or ₹{n} by card', { n: byCard }) : ''),
+    textOf = ({ mode, fare }) => (mode == 'bus' ? fareText(fare) : autoFareText(fare)),
+    fares = onRoad.filter(textOf).map((way) => t(way.mode == 'bus' ? 'Bus {x}' : 'Auto {x}', { x: textOf(way) })),
+    isUnknown = onRoad.some((way) => way.mode == 'bus' && !textOf(way)); // the bus timetable has no price for some routes
+  const parts = [metro, ...fares, ...(isUnknown ? [t('Bus fare extra')] : [])].filter(Boolean);
+  return `<p class="quiet digits">${parts.length ? `${parts.join('. ')}.` : ''}${onRoad.length ? ' ' + t('Times on the road are averages for this hour.') : ''}</p>`;
 };
 
 const waysHtml = (result) => {
@@ -256,7 +259,8 @@ const waysHtml = (result) => {
   if (late) parts.push(note(t('Nothing gets you there by then. These are the first trains that go.')));
   else if (closed) parts.push(closedNote(closed, ways[wayIndex].trips[0], Math.floor(leave / DAY)));
   parts.push(timesHtml(ways[wayIndex]));
-  if (direct.isBetter && !closed) {
+  if (direct.isBetter && !closed && !IS_SOUTH_ASIA) parts.push(note(t('The metro is a long way round for this trip.')));
+  else if (direct.isBetter && !closed) {
     const auto = { time: duration(direct.auto * 60), n: direct.fare };
     parts.push(
       note(t('The metro is a long way round for this trip. An auto all the way takes about {time} and costs ₹{n}.', auto)),

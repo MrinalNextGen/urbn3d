@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_SOUTH_ASIA, LEFT } from '../../core/country.js';
 import { clamp, smooth, wrapAngle } from '../math.js';
 
 const EYES = 1.68, // metres
@@ -8,7 +9,7 @@ const EYES = 1.68, // metres
   FLY_LOWEST = 2.2,
   AROUND = 26, // metres in which walls are looked for
   BODY = 0.45, // metres kept free around somebody who walks
-  DRIVEN = 'rickshaw',
+  DRIVEN = IS_SOUTH_ASIA ? 'rickshaw' : 'taxi',
   TOP_SPEED = 15,
   BOOST = 24,
   REVERSE = -4,
@@ -21,7 +22,7 @@ const EYES = 1.68, // metres
   CHASE = { drive: [7.2, 3, 1.5], rickshaw: [8, 2.7, 1.3], bus: [15.5, 3.5, 2.2] };
 
 /**
- * The camera on its own way: 'fly' and 'walk' go where you look, 'drive' steers an auto rickshaw, 'bus' and 'rickshaw' follow one.
+ * The camera on its own way: 'fly' and 'walk' go where you look, 'drive' steers an auto rickshaw, 'bus' and 'rickshaw' follow one. Where there are no autos, it is a taxi.
  * wish: what keys, thumb and buttons want: ahead, right and up from -1 to 1, isFast
  */
 export function makeFree(world) {
@@ -131,7 +132,7 @@ export function makeFree(world) {
     const tilt = clamp(Math.atan2(up - above, back) - pitch, 0.02, 1.3),
       reach = Math.hypot(back, up - above) * zoom,
       [sine, cosine] = [Math.sin(heading), Math.cos(heading)],
-      aside = ASIDE[mode] / reach,
+      aside = (LEFT * ASIDE[mode]) / reach,
       spot = (r) => [
         vehicle.x - (sine * Math.cos(tilt) + vehicle.dirZ * aside) * r,
         above + Math.sin(tilt) * r,
@@ -175,15 +176,15 @@ export function makeFree(world) {
       at.set(x - Math.sin(heading) * back, height, z + Math.cos(heading) * back);
       pitch = -Math.atan2(height, Math.max(back, height * 0.6)) * 0.8;
     } else if (wanted == 'walk') {
-      // on the left side of the street
-      const aside = Math.max(0, street.halfWidth - 1.4);
+      // on the side where vehicles go the same way
+      const aside = LEFT * Math.max(0, street.halfWidth - 1.4);
       at.set(spot.x + Math.sin(heading - Math.PI / 2) * aside, EYES, spot.z - Math.cos(heading - Math.PI / 2) * aside);
     } else if (wanted == 'drive') {
       own = { ...city.traffic.addGuest(DRIVEN), pace: 0, steer: 0 };
       const [dirX, dirZ] = [Math.sin(heading), -Math.cos(heading)];
-      Object.assign(own.guest, { x: spot.x + dirZ * 1.6, z: spot.z - dirX * 1.6, dirX, dirZ });
+      Object.assign(own.guest, { x: spot.x + dirZ * 1.6 * LEFT, z: spot.z - dirX * 1.6 * LEFT, dirX, dirZ });
     } else {
-      watched = city.traffic.watch(wanted, x, z);
+      watched = city.traffic.watch(wanted == 'rickshaw' ? DRIVEN : wanted, x, z);
       if (!watched) return false;
     }
     mode = wanted;

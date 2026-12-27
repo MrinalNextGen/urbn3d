@@ -1,6 +1,6 @@
 # urbn3d
 
-Real Indian cities in 3D, in the browser: every house, street and tree from open map data, traffic, day and night, and a metro that runs.
+Real cities in 3D, in the browser: every house, street and tree from open map data, traffic, day and night, and a metro that runs.
 
 ![Bangalore](docs/city.webp)
 
@@ -8,7 +8,7 @@ Real Indian cities in 3D, in the browser: every house, street and tree from open
 - **Look around:** from above, flying, walking, driving an auto, behind a bus, or on a tour of the landmarks.
 - **The metro:** trains, stations, tunnels, and trips from door to door with the right exit. It can be switched off.
 - **Light:** a city opens with about 3 to 4 MB and streams the rest. It lowers its detail by itself on slow devices, and works on phones.
-- **Any other city:** one command builds it from open data.
+- **Any other city in the world:** ask Claude Code or Codex for it, or run one command.
 
 ## Quick start
 
@@ -23,9 +23,25 @@ npm run dev
 
 Open http://127.0.0.1:5190, or another city: `?city=mumbai`, `?city=hyderabad`, `?city=delhi`.
 
-## Your city
+## Your city, made by your AI
 
-You also need Python 3.11 or newer. This looks the city up, downloads the open data, and builds it:
+Add the skill to Claude Code, Codex, or another agent that reads skills:
+
+```bash
+npx skills add prabhat-gp/urbn3d
+```
+
+Then ask for a city:
+
+> Make Copenhagen in 3D
+
+It gets this code, builds the city from open map data and gives you a link. Then it matches the colours, taxis and buses, models the famous places after photos, and checks what it made. Go on from there: "make the opera house better", "add a taxi game", "put it online".
+
+You need git, Node.js 20.19 or newer, Python 3.11 or newer, and up to 1 GB for the downloads. The map data needs no account and no key. The work of the AI runs on your own plan. What it follows is in [skills/3d-city](skills/3d-city/SKILL.md).
+
+## Your city, by hand
+
+The same without an AI. You also need Python 3.11 or newer. This looks the city up, downloads the open data, and builds it:
 
 ```bash
 npm run city -- Pune
@@ -33,16 +49,19 @@ npm run city -- Pune
 
 Then open `?city=pune`. Pune took 5 minutes on an old laptop with a fast line, and 0.4 GB in `work/`, which you can delete afterwards. More choices:
 
-| Choice                 | What it does                                                             |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `--km 8`               | How far the city goes to each side. Without it, as far as the metro does |
-| `--at 18.5204,73.8567` | The middle, if the name is not found                                     |
-| `--like mumbai`        | Whose colours it starts with                                             |
+| Choice                 | What it does                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `--km 8`               | How far the city goes to each side. Without it, as far as the metro does, or 6 where there is none |
+| `--at 18.5204,73.8567` | The middle, if the name is not found                                                               |
+| `--like mumbai`        | Whose colours it starts with. Without it, dry ones in South Asia and green ones elsewhere          |
 
 What comes out has real houses, streets, trees, water, towers, metro lines, stations and exits. Landmarks, colours, buses and signs are what makes
 it that city: [cities/README.md](cities/README.md) says how to add them.
 
-For now a city needs a metro that runs and is in OpenStreetMap, and lies in India: the clock, the traffic on the left and the autos are Indian.
+The clock, the sun and the side of the road follow the country. A city without a metro opens without the trip planner. Outside South Asia there are
+taxis in place of auto rickshaws, and no prices until you put them in.
+
+Where the map is thin, so is the city: the best ones are those that OpenStreetMap knows well.
 
 ## Commands
 
@@ -73,12 +92,13 @@ src/
 cities/NAME/     what only this city has: colours, landmarks, vehicles, the tour
 public/data/NAME/  the data the scripts make
 tools/           the scripts
+skills/          what an AI agent follows to make a city
 tests/
 ```
 
 ## Good to know
 
-- Bangalore follows the published timetable. For the other cities there is none in open data, so their times and fares are made from press reports and are approximate. The app says so.
+- Bangalore follows the published timetable. For the other cities there is none in open data, so their times and fares are made from press reports and are approximate. The app says so. In a city that was just built, the times of the trains are only examples.
 - Visits are not counted, unless you build with `VITE_CLARITY` set to a Microsoft Clarity project. The location of a person stays on the device.
 - Heights of most houses are estimated from space, so a single house can be wrong.
 

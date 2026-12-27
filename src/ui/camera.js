@@ -1,5 +1,6 @@
 import { CITY, CITY_NAMES, CITY_TITLES, addressOf } from '../core/city.js';
-import { scene } from '../state.js';
+import { IS_SOUTH_ASIA } from '../core/country.js';
+import { scene, stations } from '../state.js';
 import { t, lang } from '../i18n/index.js';
 import { $, esc, morph } from './base.js';
 import { icons } from './icons.js';
@@ -9,7 +10,7 @@ import { layout } from './sheet.js';
 const WAYS = {
   fly: { icon: icons.fly, name: () => t('Fly'), note: () => t('Anywhere, like a drone') },
   walk: { icon: icons.walk, name: () => t('Walk'), note: () => t('On the street, as you would') },
-  drive: { icon: icons.auto, name: () => t('Drive an auto'), note: () => t('Take the wheel') },
+  drive: { icon: icons.auto, name: () => (IS_SOUTH_ASIA ? t('Drive an auto') : t('Drive')), note: () => t('Take the wheel') },
   bus: { icon: icons.bus, name: () => t('Follow a bus'), note: () => t('Sit back and watch') },
   rickshaw: { icon: icons.outside, name: () => t('Follow an auto'), note: () => t('Through the small streets') },
 };
@@ -56,12 +57,16 @@ const popupHtml = () => {
   return (
     (cities.length > 1 ? `<small>${t('Cities')}</small><div class="chips cities">${cities.join('')}</div>` : '') +
     `<small>${t('See the city')}</small><div class="ways">${ways.join('')}</div>` +
-    `<small>${t('Landmarks')}</small>` +
-    `<button class="btn" data-sight="0">${icons.play}<span>${t('Take the tour')}</span></button>` +
-    `<div class="chips">${places.join('')}</div>` +
-    `<button class="switch" role="switch" data-action="metro" aria-checked="${scene.hasMetro}"><span>${t('Show the metro')}</span><i></i></button>`
+    (places.length
+      ? `<small>${t('Landmarks')}</small>` +
+        `<button class="btn" data-sight="0">${icons.play}<span>${t('Take the tour')}</span></button>` +
+        `<div class="chips">${places.join('')}</div>`
+      : '') +
+    (stations.length ? metroSwitch() : '')
   );
 };
+const metroSwitch = () =>
+  `<button class="switch" role="switch" data-action="metro" aria-checked="${scene.hasMetro}"><span>${t('Show the metro')}</span><i></i></button>`;
 /** The metro can be switched off: then only the city is left */
 export const switchMetro = () => {
   scene.hasMetro = !scene.hasMetro;

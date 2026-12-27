@@ -1,4 +1,4 @@
-import { network, scene, state } from '../state.js';
+import { network, scene, state, stations } from '../state.js';
 import { t } from '../i18n/index.js';
 import { $, esc, morph, isPhone, isSmall, reducedMotion } from './base.js';
 import { icons } from './icons.js';
@@ -26,7 +26,7 @@ const VIEWS = {
 };
 export const openLevel = (view) => {
   const { result } = state;
-  if (view == 'home') return isCompactHome() ? 'low' : 'mid';
+  if (view == 'home') return isCompactHome() || !stations.length ? 'low' : 'mid';
   if (view == 'trip') return !result || result.closed || result.late ? 'mid' : 'low';
   return VIEWS[view].level || 'low';
 };
@@ -61,7 +61,7 @@ const showForm = (view, isTyping) => {
     isCompact = isCompactHome();
   $('quick-start').hidden = !isCompact;
   morph($('quick-start'), isCompact ? compactHomeHtml() : '');
-  $('form').hidden = !isPlanning || isBrief || isCompact;
+  $('form').hidden = !isPlanning || isBrief || isCompact || !stations.length;
   $('brief').hidden = !isBrief;
   if (isBrief) morph($('brief'), briefHtml());
   $('form-title').hidden = view == 'trip' || isTyping;
@@ -82,7 +82,7 @@ const showPage = (view, isFresh) => {
 };
 
 const updateFlatMap = (view) => {
-  const networkOnly = view != 'future' && view != 'line';
+  const networkOnly = view != 'future' && view != 'line' && stations.length > 0;
   if (state.city == 'off' && flatMap.networkOnly != networkOnly) drawFlatMap(networkOnly);
   drawFlatRoute();
 };

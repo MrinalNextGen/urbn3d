@@ -4,7 +4,7 @@ import './styles/rupee.css';
 import { CITY } from './core/city.js';
 import { loadFirst, loadNames, loadScene, loadLater, dataUrl } from './core/data.js';
 import { makePlanner } from './metro/planner.js';
-import { planner, scene, state, setData, setScene } from './state.js';
+import { network, planner, scene, state, stations, setData, setScene } from './state.js';
 import { t, lang, LANGS, setLang, addNames, addStations } from './i18n/index.js';
 import { $, reducedMotion, remember, pause } from './ui/base.js';
 import { startApp } from './app.js';
@@ -32,7 +32,7 @@ const preferredLanguage = () => {
 const askToRetry = () =>
   new Promise((resolve) => {
     const showProblem = (isVisible) => {
-      for (const id of ['tabs', 'form', 'loading']) $(id).hidden = isVisible;
+      for (const id of ['tabs', 'form', 'loading']) $(id).hidden = isVisible || (id == 'tabs' && network && !stations.length);
     };
     const retry = () => {
       removeEventListener('online', retry);
@@ -72,6 +72,7 @@ addStations(planner.stations);
 await languageReady;
 document.title = CITY.title;
 $('tabs').querySelector('[data-tab=future]').hidden = !net.fut.length;
+$('tabs').hidden = !net.st.length;
 applyLanguage();
 const introReady = playIntro().catch(endIntro); // the city does without it
 startApp();

@@ -59,7 +59,8 @@ const placeMap = (map) => {
   Object.assign(map.style, size);
 };
 /** The map under the 3D city while that loads, and in place of it where 3D cannot run */
-export function drawFlatMap(networkOnly = flatMap.networkOnly) {
+export function drawFlatMap(asNetwork = flatMap.networkOnly) {
+  const networkOnly = asNetwork && stations.length > 0;
   const { district, lines } = network,
     map = $('flat-map'),
     xs = networkOnly ? stations.map(({ x }) => x) : district.filter((_, i) => i % 2 == 0),

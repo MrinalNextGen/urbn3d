@@ -5,6 +5,7 @@ import math
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 DATA = Path(__file__).parent / 'data'  # collected or checked by hand
@@ -61,8 +62,13 @@ def flat(points):
 
 
 def only_letters(name):
-    """To compare names: M.G. Road and MG ROAD are the same."""
-    return re.sub('[^a-z0-9]', '', name.lower())
+    """To compare names: M.G. Road and MG ROAD are the same, and so are Østerport and østerport."""
+    return re.sub(r'[\W_]', '', name.lower())
+
+
+def is_latin(name):
+    """Whether a name starts with a letter that English readers know, with or without an accent"""
+    return unicodedata.name(name[:1] or ' ', '').startswith('LATIN')
 
 
 def read_json(path):

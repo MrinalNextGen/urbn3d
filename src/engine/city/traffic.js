@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITY_SCENE } from '../../core/city-scene.js';
+import { IS_SOUTH_ASIA, LEFT } from '../../core/country.js';
 import { ORDER } from '../measures.js';
 import { clamp, seededRandom } from '../math.js';
 import { join } from '../vehicles/parts.js';
@@ -40,8 +41,12 @@ const PEOPLE = [
   { role: 'person', share: 26, make: () => makePerson(), paints: CLOTHES },
   { role: 'person', share: 14, make: () => makePerson({ trousers: [0.11, 0.09, 0.065], skin: [0.13, 0.068, 0.04] }), paints: CLOTHES }, // prettier-ignore
   { role: 'person', share: 16, make: () => makePerson({ trousers: [0.03, 0.03, 0.036], bag: [0.04, 0.05, 0.08], skin: [0.25, 0.14, 0.085] }), paints: CLOTHES }, // prettier-ignore
-  { role: 'person', share: 20, make: () => makePerson({ clothes: 'kurta', hair: 'plait' }), paints: CLOTHES },
-  { role: 'person', share: 24, make: () => makePerson({ clothes: 'sari' }), paints: SARIS },
+  ...(IS_SOUTH_ASIA
+    ? [
+        { role: 'person', share: 20, make: () => makePerson({ clothes: 'kurta', hair: 'plait' }), paints: CLOTHES },
+        { role: 'person', share: 24, make: () => makePerson({ clothes: 'sari' }), paints: SARIS },
+      ]
+    : [{ role: 'person', share: 30, make: () => makePerson({ hair: 'plait', skin: [0.42, 0.26, 0.18] }), paints: CLOTHES }]),
 ];
 
 // how many times a street counts when one is picked at random: long and wide ones more often
@@ -228,7 +233,7 @@ export function makeTraffic(world, squares, { parked = [], street: furniture = {
       if (x < west - 9 || x > east + 9 || z < north - 9 || z > south + 9) return false;
       return nearestOn(street, x, z).away < street.halfWidth;
     }));
-  // metres to the left of the middle of the street
+  // metres to the left of the middle of the street, less than nothing where people drive on the right
   const asideOn = (street, role) => {
     const { rank, isOneWay, halfWidth } = street;
     if (role == 'person')
@@ -241,7 +246,7 @@ export function makeTraffic(world, squares, { parked = [], street: furniture = {
     if (rank <= 4 && isOneWay)
       aside = half - 1 - (kept + (role == 'bus' ? 0 : Math.floor(random() * free))) * ((2 * half) / lanes);
     else if (rank <= 4) aside = 1.9 + (role == 'bus' ? free - 1 : Math.floor(random() * free)) * 3;
-    return role == 'two' ? aside + random() * 1.6 - 0.4 : aside; // between the lanes
+    return LEFT * (role == 'two' ? aside + random() * 1.6 - 0.4 : aside); // between the lanes
   };
   // puts one somewhere. Returns whether there is a street
   // whether another vehicle is there already
