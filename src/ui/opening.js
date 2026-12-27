@@ -1,14 +1,14 @@
 import { CITY } from '../core/city.js';
+import { secondsAhead } from '../core/country.js';
 import { pause, reducedMotion } from './base.js';
 
 /* The very first thing on the page: a flight through the city, while the rest of the app loads. See ui/intro.js for what follows */
 
 const FIRST_LOOK = 900, // milliseconds until the first second of the film has to be there, and until it has to play
   TOO_SLOW = 1800,
-  TITLE_FROM = 2.1, // seconds of the film
-  INDIA = 5.5; // hours ahead of universal time
+  TITLE_FROM = 2.1; // seconds of the film
 const skyNow = () => {
-  const hour = (Date.now() / 36e5 + INDIA) % 24;
+  const hour = ((Date.now() / 1000 + secondsAhead()) / 3600) % 24;
   if (hour > 6.7 && hour < 17.6) return 'day';
   return hour > 6 && hour < 18.5 ? 'dusk' : 'night';
 };

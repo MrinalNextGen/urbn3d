@@ -6,14 +6,22 @@ import math
 import re
 
 import shapely
+import tzfpy
 
 from city import read_city
-from common import distance, only_letters, read_json, write_json
+from common import distance, is_latin, only_letters, read_json, write_json
 from get_metro import ask, metro_in
 
 SEARCH = 0.32  # degrees around the middle, for metro lines
 MARGIN = 2600  # metres around the outermost stations
 LEAST, MOST = 8000, 22000  # metres from the middle to each side
+SOUTH_ASIA = ('IN', 'PK', 'BD', 'LK', 'NP')  # as in src/core/south-asia.js
+WITHOUT_METRO = 6  # km from the middle to each side
+# where traffic keeps to the left
+LEFT = set(
+    'AG AI AU BB BD BM BN BS BT BW CC CK CX CY DM FJ FK GB GD GG GY HK ID IE IM IN JE JM JP KE KI KN KY LC LK LS MO MS MT MU MV MW MY MZ '
+    'NA NF NP NR NU NZ PG PK PN SB SC SG SH SR SZ TC TH TK TL TO TT TV TZ UG VC VG VI WS ZA ZM ZW'.split()
+)
 COLOURS = {
     'red': '#d8312b', 'blue': '#1f6fd1', 'green': '#2c9a4b', 'yellow': '#f0c000', 'orange': '#ee7a22', 'purple': '#7a3f98', 'violet': '#6a4fb3', 'pink': '#e85a9b',
     'aqua': '#1fa9b5', 'magenta': '#c2307f', 'grey': '#83898f', 'gray': '#83898f', 'brown': '#8a5a35', 'black': '#3a3d42',
@@ -33,7 +41,7 @@ def write_neatly(path, value):
 def middle_of(name):
     """The largest place with this English name"""
     name = re.sub(r'["\\]', '', name)
-    found = ask(f'node["place"~"^(city|town)$"]["name:en"="{name}"];out;') or ask(f'node["place"~"^(city|town)$"]["name"="{name}"];out;')
+    found = ask(f'(node["place"~"^(city|town)$"]["name:en"="{name}"];node["place"~"^(city|town)$"]["name"="{name}"];);out;')
     if not found:
         raise SystemExit(f'OpenStreetMap has no city called {name}. Try --at LATITUDE,LONGITUDE')
 
@@ -43,6 +51,12 @@ def middle_of(name):
 
     best = max(found, key=people)
     return best['lat'], best['lon']
+
+
+def country_at(lat, lon):
+    """Its two letters, such as JP"""
+    found = ask(f'is_in({lat},{lon})->.a;area.a["admin_level"="2"]["ISO3166-1"];out tags;')
+    return found[0]['tags']['ISO3166-1'] if found else ''
 
 
 def metres_in_a_degree(lat):
@@ -62,14 +76,16 @@ def write_measures(folder, work, name, place, km):
         if member['role'].startswith('stop') and 'lat' in member
     ]
     if not stops:
-        raise SystemExit(f'OpenStreetMap has no metro lines that run in {name} today. For now, a city needs one.')
-    half = km * 1000 if km else None
+        print(f'{name} has no metro on the map: the city is made without one')
+    half = (km or (0 if stops else WITHOUT_METRO)) * 1000
+    stops = stops or [(0, 0)]
     west, east = (round(limit(side * max(side * x for x, _ in stops), side, half) / 1000) for side in (-1, 1))
     north, south = (round(limit(side * max(side * z for _, z in stops), side, half) / 1000) for side in (-1, 1))
     west, north = west - west % 2, north - north % 2  # the data comes in blocks of 2 km
     wide, high = (value + value % 2 for value in (east - west, south - north))
     middle = [(west + wide / 2) * 1000, (north + high / 2) * 1000]
     near, far = max(wide, high) * 1000 + 3000, 90000
+    country = country_at(lat, lon)
     write_neatly(
         folder / 'city.json',
         {
@@ -78,6 +94,9 @@ def write_measures(folder, work, name, place, km):
             'lon': round(lon, 4),
             'metresPerLon': metres_in_a_degree(round(lat, 4))[0],
             'metresPerLat': per_lat,
+            'country': country,
+            'timeZone': tzfpy.get_tz(lon, lat),
+            'drivesOnRight': country not in LEFT,
             'squares': [west, north, wide, high],
             'pictures': {key: [round(middle[0] - side / 2), round(middle[1] - side / 2), side] for key, side in (('soil', near), ('land', far))},
         },
@@ -115,7 +134,8 @@ def find_lines(city, elements):
     names, groups = collections.Counter(), collections.defaultdict(list)
     for number, relation in enumerate(routes_of(elements), 1):
         stops = [city.to_metres(member['lat'], member['lon']) for member in relation['members'] if member['role'].startswith('stop') and 'lat' in member]
-        if len(stops) > 1 and sum(city.contains(*stop) for stop in stops) == len(stops):
+        stops = stops[city.longest_part(stops)]  # a line may go on beyond the city
+        if len(stops) > 2:
             groups[line_name(relation['tags'], number)].append((relation, stops))
     lines, taken = {}, []
     for name, found in groups.items():
@@ -155,7 +175,7 @@ def famous_places(city, elements):
         lat, lon = (element['lat'], element['lon']) if 'lat' in element else ((box['minlat'] + box['maxlat']) / 2, (box['minlon'] + box['maxlon']) / 2)
         name = tags.get('name:en') or tags['name']
         x, z = city.to_metres(lat, lon)
-        if not re.match('[A-Za-z]', name) or len(name) > 40 or not city.contains(x, z):
+        if not is_latin(name) or len(name) > 40 or not city.contains(x, z):
             continue
         size = distance(*(city.to_metres(box[f'{end}lat'], box[f'{end}lon']) for end in ('min', 'max'))) if box else 60
         known = sum(key.startswith('name:') for key in tags) + 3 * ('wikipedia' in tags)
@@ -178,8 +198,8 @@ def write_build(id, work):
     city = read_city(id)
     metro, famous = (read_json(work / f'osm/{name}.json')['elements'] for name in ('metro', 'famous'))
     lines = find_lines(city, metro)
-    if not lines:
-        raise SystemExit('No metro line lies in this part of the city. Try a larger one: --km 15')
+    if not lines and any(routes_of(metro)):
+        print('No metro line lies in this part of the city as a whole, so it is made without one. A larger part has it: --km 15')
     places = famous_places(city, famous)
     write_neatly(
         city.folder / 'build.json',
@@ -220,10 +240,22 @@ def letters_for(names):
     return out
 
 
+NO_METRO = {
+    **dict.fromkeys(('lineNames', 'lineLetters', 'trackLetters', 'fronts'), {}),
+    **dict.fromkeys(('quickPicks', 'wellKnown', 'popular', 'named', 'namedWhenLarge'), []),
+    'sample': {'from': '', 'to': '', 'text': ''},
+    'middle': {'x': 0, 'z': 0},
+    'cardDiscount': {'busy': 0, 'quiet': 0},
+    'openNote': '',
+}
+
+
 def metro_facts(city):
     """What the planner and the map need besides net.json"""
     net = read_json(city.data / 'net.json')
     stations, lines = net['st'], net['lines']
+    if not stations:
+        return NO_METRO
     count = collections.Counter(i for line in lines.values() for i in line['st'])
     changes = [i for i, times in count.items() if times > 1]
     ends = [line['st'][end] for line in lines.values() for end in (0, -1)]
@@ -237,7 +269,8 @@ def metro_facts(city):
     near = shapely.STRtree(shapely.points([station[4:6] for station in stations]))
     known = [p for p in known if len(near.query(shapely.points(p[2], p[3]), predicate='dwithin', distance=1800))] or places
     pairs = [(a, b) for i, a in enumerate(known[:8]) for b in known[i + 1 : 8]]
-    start, goal = next((pair for pair in pairs if distance(pair[0][2:4], pair[1][2:4]) > 3500), (known[0], known[-1]))
+    apart = lambda pair: distance(pair[0][2:4], pair[1][2:4])  # noqa: E731
+    start, goal = next((pair for pair in pairs if apart(pair) > 3500), max(pairs, key=apart, default=(known[0], known[-1])))
     return {
         'lineNames': {key: line['name'] for key, line in lines.items()},
         'lineLetters': letters_for({key: line['name'] for key, line in lines.items()}),
@@ -256,7 +289,7 @@ def metro_facts(city):
 
 
 INDEX = '''import {{ plainCity }} from '../../src/plain/city.js';
-import {{ LOOK }} from '../{like}/look.js';
+import {{ LOOK }} from '{look}';
 import measures from './city.json';
 import metro from './metro.json';
 import sights from './sights.json';
@@ -274,11 +307,14 @@ export default plainScene({{ towers, boards: {boards} }});
 
 def write_code(id, like, has_airport):
     city = read_city(id)
+    like = like or ('hyderabad' if city.country in SOUTH_ASIA else None)
+    look = f'../{like}/look.js' if like else '../../src/plain/look.js'
     facts = metro_facts(city)
     write_neatly(city.folder / 'metro.json', facts)
     stations = {station[0]: station[1] for station in read_json(city.data / 'net.json')['st']}
-    boards = [stations[key].upper()[:22] for key in facts['popular']]
-    (city.folder / 'index.js').write_text(INDEX.format(like=like, has_airport=str(has_airport).lower()), encoding='utf-8')
+    names = [stations[key] for key in facts['popular']] or [place[0] for place in read_json(city.data / 'net.json')['places'] if place[1] == 'Area'][:6]
+    boards = [name.upper()[:22] for name in names] or ['CITY CENTRE']
+    (city.folder / 'index.js').write_text(INDEX.format(look=look, has_airport=str(has_airport).lower()), encoding='utf-8')
     (city.folder / 'scene.js').write_text(SCENE.format(boards=json.dumps(boards, ensure_ascii=False)), encoding='utf-8')
 
 

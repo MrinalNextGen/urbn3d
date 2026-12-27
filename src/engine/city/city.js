@@ -212,7 +212,7 @@ export function makeCity(world) {
 
   const sight = makeSight((i, j) => squares.get(`${i},${j}`));
   const traffic = makeTraffic(world, squares, {
-    parked: [...(CITY_SCENE.parked ?? []), ...(CITY_SCENE.landmarks.people ?? []), ...readParkedCars(data.airport)],
+    parked: [...(CITY_SCENE.parked ?? []), ...(CITY_SCENE.landmarks.people ?? []), ...readParkedCars(data.airport ?? {})],
     street: data.street,
     isBuilt: (x, z) => sight.isBuilt(x, z),
   });

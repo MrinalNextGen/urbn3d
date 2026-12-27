@@ -1,5 +1,5 @@
 import { CITY } from '../core/city.js';
-import { planner, state } from '../state.js';
+import { planner, state, stations } from '../state.js';
 import { t, stationName } from '../i18n/index.js';
 import { esc, isSmall } from './base.js';
 import { icons } from './icons.js';
@@ -23,7 +23,7 @@ export const showRushHour = () => {
 /** A small screen shows one button in place of the form, so the map has room */
 export const isCompactHome = () => {
   const { view, activeField, locatingField, from, to, whenOpen } = state;
-  return view == 'home' && isSmall() && !activeField && !locatingField && !from && !to && !whenOpen;
+  return view == 'home' && stations.length > 0 && isSmall() && !activeField && !locatingField && !from && !to && !whenOpen;
 };
 
 const noTrainsNote = () => {
@@ -45,7 +45,32 @@ export const compactHomeHtml = () =>
   `<div class="quick-row"><button class="chip" data-action="sample">${icons.play}${t('See a sample trip')}</button>` +
   `${noTrainsNow() ? '' : quickPicks()}</div>`;
 
+// a city without a metro has no trips to plan: there is the city itself
+const exploreHtml = () => {
+  const ways = [
+    ['fly', icons.fly, t('Fly')],
+    ['walk', icons.walk, t('Walk')],
+    ['drive', icons.auto, t('Drive')],
+  ];
+  return (
+    `<div data-peek>${state.message ? `<p class="note" role="status">${esc(state.message)}</p>` : ''}` +
+    `<h2>${esc(t(CITY.title))}</h2><div class="chips">` +
+    ways.map(([id, icon, name]) => `<button class="chip" data-camera="${id}">${icon}${name}</button>`).join('') +
+    '</div></div>' +
+    (CITY.sights.length
+      ? `<button class="tile" data-sight="0"><span class="letter-box">${icons.play}</span><span><b>${t('Take the tour')}</b>` +
+        `<small>${esc(
+          CITY.sights
+            .map(({ name }) => name.en)
+            .slice(0, 3)
+            .join(', '),
+        )}</small></span>${icons.chev}</button>`
+      : '') +
+    aboutLink()
+  );
+};
 export const homeHtml = () => {
+  if (!stations.length) return exploreHtml();
   if (isCompactHome()) return aboutLink();
   return (
     notesHtml() +

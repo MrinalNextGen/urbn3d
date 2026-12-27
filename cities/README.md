@@ -10,20 +10,33 @@ npm run city -- Pune
 
 This writes a small folder that works at once, with plain houses and vehicles. The rest is up to you, in any order. What each file is for:
 
-| File          | What it holds                                                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| `city.json`   | Name, middle, metres in a degree, and `squares`: west, north, width and height in km                     |
-| `build.json`  | For the scripts: lines with their times, fares, places people search for. Run the command again after it |
-| `index.js`    | For the planner and the panel. It loads first, so no models here                                         |
-| `scene.js`    | For the 3D view                                                                                          |
-| `metro.json`  | How lines and stations are shown: letters, first suggestions, the sample trip                            |
-| `sights.json` | The tour: `x`, `z`, distance `d`, tilt `p` and direction `a` of the camera                               |
-| `towers.json` | The highest towers with their outlines, made by `build_towers.py`                                        |
+| File          | What it holds                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------ |
+| `city.json`   | Name, middle, metres in a degree, and `squares`: west, north, width and height in km. Its country, see below |
+| `build.json`  | For the scripts: lines with their times, fares, places people search for. Run the command again after it     |
+| `index.js`    | For the planner and the panel. It loads first, so no models here                                             |
+| `scene.js`    | For the 3D view                                                                                              |
+| `metro.json`  | How lines and stations are shown: letters, first suggestions, the sample trip                                |
+| `sights.json` | The tour: `x`, `z`, distance `d`, tilt `p` and direction `a` of the camera                                   |
+| `towers.json` | The highest towers with their outlines, made by `build_towers.py`                                            |
 
 Places are in metres from the middle: x to the east, z to the south. With `npm run dev`, `metroWorld.view` in the console of the browser says where the camera looks.
 
 **The times and fares in `build.json` are examples.** Put in the published ones before you show a city to anyone: `first` and `last` train,
 `every`: minutes between trains in rush hours and outside, and `fares`: up to how many km, and the price.
+
+Without a metro there are no lines in `build.json`, and the app opens without the trip planner.
+
+## Its country
+
+These keys of `city.json` are filled in by the command. Without them it is India.
+
+| Key             | What it does                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `country`       | Two letters, such as `DK`. Autos, sarees and kurtas are only seen in South Asia                       |
+| `timeZone`      | Such as `Europe/Copenhagen`: the clock, the light and the trains                                      |
+| `drivesOnRight` | The side of traffic, bus stops, signals and the doors of buses                                        |
+| `currency`      | The sign before prices, such as `€`. Not filled in outside India: add it once the fares are real ones |
 
 ## What makes it look like itself
 

@@ -12,6 +12,7 @@ import { makeGround } from './engine/city/ground.js';
 import { makeSurfaces } from './engine/city/surfaces.js';
 import { LOOK } from './engine/city/look.js';
 import { CITY } from './core/city.js';
+import { secondsAhead } from './core/country.js';
 import { CITY_SCENE } from './core/city-scene.js';
 import { makeTrackShapes } from './metro/track-shape.js';
 import { makeCity } from './engine/city/city.js';
@@ -37,7 +38,6 @@ import blackoutFragment from './engine/shaders/blackout.frag.glsl?raw';
 import backdropFragment from './engine/shaders/backdrop.frag.glsl?raw';
 
 const DAY = 86400,
-  INDIA = 19800, // seconds ahead of universal time
   CLEAR_COLOUR = new THREE.Color().setRGB(0.052, 0.055, 0.063, THREE.LinearSRGBColorSpace),
   BELOW = 1, // the layer of what is drawn below the ground
   METRO = 3; // and of what goes when the metro is switched off
@@ -140,7 +140,7 @@ export async function makeScene(canvas, labelBox, data, planner, fileUrl) {
   };
   const moveClock = (dt) => {
     if (clock.live) {
-      Object.assign(clock, planner.now(), { t: (Date.now() / 1000 + INDIA) % DAY });
+      Object.assign(clock, planner.now(), { t: (Date.now() / 1000 + secondsAhead()) % DAY });
       if (liveDay) nextDay(clock.day - liveDay);
       liveDay = clock.day;
       return;

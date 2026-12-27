@@ -18,7 +18,7 @@ import pyarrow.parquet as pq
 import shapely
 
 from city import read_city
-from common import distance, only_letters, read_json, simplify, write_json
+from common import distance, is_latin, only_letters, read_json, simplify, write_json
 
 DAY_KINDS = ['weekday', 'monday', 'sunday', 'holiday']
 STOP = 28  # seconds at a station
@@ -210,7 +210,7 @@ class Metro:
                 stops.append((tidy(name), place))
             else:
                 print('   a stop without a name is left out', [round(value) for value in place])
-        return stops
+        return stops[self.city.longest_part([place for _, place in stops])]
 
     def nearest_name(self, place):
         best = None
@@ -368,7 +368,7 @@ class Metro:
 
     def exits(self):
         found, taken = [], set()
-        for node in self.nodes:
+        for node in self.nodes if self.stations else []:
             tags = node.get('tags', {})
             if tags.get('railway') != 'subway_entrance':
                 continue
@@ -415,14 +415,15 @@ WORDS = {
 
 def places_of(city, work, stations):
     """What people search for: areas, sights, hospitals and so on, near the stations."""
-    spots = shapely.STRtree(shapely.points([(s['x'], s['z']) for s in stations]))
+    spots = shapely.STRtree([shapely.Point(s['x'], s['z']) for s in stations])
     found = [[name, kind, *(round(v) for v in city.to_metres(lat, lon)), '', other] for name, kind, lat, lon, other in read_json(city.folder / 'build.json')['places']]
     seen = {only_letters(name) for name, *_ in found}
     table = pq.read_table(work / 'ov/division.parquet', columns=['names', 'subtype', 'geometry'])
     for names, kind, point in zip(table['names'].to_pylist(), table['subtype'].to_pylist(), shapely.from_wkb(table['geometry'].to_numpy(zero_copy_only=False)), strict=True):
         x, z = city.to_metres(point.y, point.x)
-        name = dict(names['common'] or []).get('en') or names['primary']
-        if kind == 'microhood' or not city.contains(x, z) or only_letters(name) in seen or not re.match(r'[A-Za-z]', name) or re.search(r'\bWard\b', name):
+        english = dict(names['common'] or []).get('en')
+        name = english or names['primary']
+        if (kind == 'microhood' and not english) or not city.contains(x, z) or only_letters(name) in seen or not is_latin(name) or re.search(r'\bWard\b', name):
             continue
         seen.add(only_letters(name))
         found.append([name, 'Area', round(x), round(z)])
@@ -431,14 +432,16 @@ def places_of(city, work, stations):
     rows = []
     for row in table.to_pylist():
         kind, name = KINDS[row['basic_category']], row['names']['primary']
-        if row['confidence'] < 0.86 or not 5 < len(name) < 46 or not re.match(r'^[A-Za-z0-9 .,&()\'’-]+$', name) or name.isupper() or not re.search(WORDS.get(kind, '.'), name, re.IGNORECASE):
+        if row['confidence'] < 0.86 or not 5 < len(name) < 46 or not is_latin(name) or not re.fullmatch(r'[\w .,&()\'’-]+', name) or name.isupper() or not re.search(WORDS.get(kind, '.'), name, re.IGNORECASE):
             continue
         rows.append((row['confidence'] + 0.05 * sum(bool(row[key]) for key in ('websites', 'socials', 'phones')), kind, name, shapely.from_wkb(row['geometry'])))
     count = collections.Counter()
     for _, kind, name, point in sorted(rows, key=lambda row: (-row[0], row[2])):
         x, z = city.to_metres(point.y, point.x)
         key = only_letters(name)
-        if key in seen or 'metro' in key or count[kind] >= 260 or not len(spots.query(shapely.points(x, z), predicate='dwithin', distance=2600)):
+        if key in seen or 'metro' in key or count[kind] >= 260 or not city.contains(x, z):
+            continue
+        if stations and not len(spots.query(shapely.points(x, z), predicate='dwithin', distance=2600)):
             continue
         seen.add(key)
         count[kind] += 1
@@ -454,7 +457,8 @@ def outline_of(city, work):
         return [city.west, city.north, city.east, city.north, city.east, city.south, city.west, city.south]
     ways = [city_ring(city, m['geometry']) for r in read_json(path)['elements'] for m in r['members'] if m['role'] == 'outer' and m.get('geometry')]
     whole = shapely.union_all(shapely.get_parts(shapely.polygonize([shapely.union_all([shapely.linestrings(way) for way in ways])])).tolist()).buffer(60).buffer(-60)
-    largest = max(shapely.get_parts(whole).tolist(), key=shapely.area)
+    shown = shapely.box(city.west, city.north, city.east, city.south)  # a city may have a larger part far outside
+    largest = max(shapely.get_parts(whole).tolist(), key=lambda part: part.intersection(shown).area)
     ring = shapely.get_coordinates(shapely.simplify(shapely.get_exterior_ring(largest), 110))
     print('district', [round(v / 1000, 1) for v in largest.bounds], len(ring), 'points')
     return [round(v) for v in ring.ravel()]

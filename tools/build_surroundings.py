@@ -17,7 +17,7 @@ import shapely
 from PIL import Image, ImageFilter
 
 from city import read_city
-from common import PathWriter, only_letters, read_json, write_json
+from common import PathWriter, is_latin, only_letters, read_json, write_json
 
 # The number of a kind in map.bin is its place in this list. The last three are lines
 KINDS = ['campus', 'field', 'grass', 'park', 'wood', 'apron', 'water', 'river', 'runway', 'taxiway']
@@ -163,7 +163,7 @@ def write_names(reader, city):
         common = dict(names['common'] or [])
         text = common.get('en') or names['primary']
         key = only_letters(text)
-        if not re.match(r'[A-Za-z]', text) or len(text) > 34 or re.search(r'\bWard\b', text) or any(k == key and abs(x - a) + abs(z - b) < 4000 for k, a, b in taken):
+        if not is_latin(text) or len(text) > 34 or re.search(r'\bWard\b', text) or any(k == key and abs(x - a) + abs(z - b) < 4000 for k, a, b in taken):
             return
         rank = 1 if key in known else rank
         if any(abs(x - a) + abs(z - b) < apart for _, a, b in taken) and rank > 1:

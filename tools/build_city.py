@@ -202,7 +202,7 @@ if __name__ == '__main__':
     if HUTS: more, high = huts(B, cells, np.random.default_rng(9)); B, h = np.vstack((B, more)), np.append(h, high)
     say(len(B), 'boxes, heights p50/p90/p99', np.percentile(h, [50, 90, 99]).round(1))
     # nothing may stand on the elevated track or inside a station
-    up = [shapely.linestrings(p) for p in net['elevated']]; zone = shapely.union_all([shapely.buffer(u, 7.5) for u in up] + [shapely.buffer(shapely.linestrings(s), 13, cap_style='flat') for s in net['station_axes']]); shapely.prepare(zone)
+    up = [shapely.linestrings(p) for p in net['elevated']]; rails = shapely.multilinestrings(up) if up else shapely.MultiLineString(); zone = shapely.union_all([shapely.buffer(u, 7.5) for u in up] + [shapely.buffer(shapely.linestrings(s), 13, cap_style='flat') for s in net['station_axes']]); shapely.prepare(zone)
     c, s = np.cos(B[:, 4]), np.sin(B[:, 4]); hw, hd = B[:, 2] / 2, B[:, 3] / 2; near = np.nonzero(shapely.dwithin(zone, shapely.points(B[:, 0], B[:, 1]), 90))[0]
     crn = np.stack([np.column_stack((B[near, 0] + i * hw[near] * c[near] - j * hd[near] * s[near], B[near, 1] + i * hw[near] * s[near] + j * hd[near] * c[near])) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1)
     hit = near[shapely.intersects(zone, shapely.polygons(crn))]; keep = np.ones(len(B), bool); keep[hit] = False; B, h = B[keep], h[keep]; say('cleared from the track', len(hit))
@@ -214,7 +214,7 @@ if __name__ == '__main__':
     say('cleared from exits', int((~keep).sum())); B, h = B[keep], h[keep]
     x, z, w, d, an, A = B.T[:6]; imp = w * d * (h + 6)
     # trees go where there is no building, road or track
-    mask = Mask(); mask.boxes(x, z, w, d, an); track = shapely.get_coordinates(shapely.segmentize(shapely.multilinestrings(up), 3))
+    mask = Mask(); mask.boxes(x, z, w, d, an); track = shapely.get_coordinates(shapely.segmentize(rails, 3))
     for o1 in range(-10, 11, 3):
         for o2 in range(-10, 11, 3): mask.put(track[:, 0] + o1, track[:, 1] + o2)
     axes = shapely.union_all([shapely.linestrings(s) for s in net['station_axes']]); hall = shapely.get_coordinates(shapely.segmentize(axes, 3))                  # nor under the edge of a station
@@ -234,10 +234,11 @@ if __name__ == '__main__':
         if shapely.get_type_id(g) != 3 or g.is_empty: continue
         for ring, wet in ((g.exterior, 1), *((r, 0) for r in g.interiors)): pen.polygon([((x_ - X0) / mask.S, (z_ - Z0) / mask.S) for x_, z_ in ring.coords], fill=wet)
     sea = np.asarray(sheet).astype(np.uint8); mask.m |= sea; solid.m |= sea; say('with water', round(float(mask.m.mean()), 3))
-    line = shapely.multilinestrings(up); gx, gz = np.meshgrid(np.arange(X0, X1 + 1, 500.), np.arange(Z0, Z1 + 1, 500.)); dl = shapely.distance(line, shapely.points(gx.ravel(), gz.ravel())).reshape(gx.shape)
+    line = rails if up else shapely.points(0, 0); gx, gz = np.meshgrid(np.arange(X0, X1 + 1, 500.), np.arange(Z0, Z1 + 1, 500.)); dl = shapely.distance(line, shapely.points(gx.ravel(), gz.ravel())).reshape(gx.shape)
     near_line = lambda x, z: np.interp(dl[np.clip(((z - Z0) / 500).round().astype(int), 0, dl.shape[0] - 1), np.clip(((x - X0) / 500).round().astype(int), 0, dl.shape[1] - 1)], [0, 3000, 7000], [1, .8, .3])
     T = trees(cells, mask, solid, rng, near_line); say('trees', len(T))
     street, t = T[:, 3] > 0, T[:, 2]; k = rng.random(len(T)); kind = np.select([k < .42, k < .61, k < .77, k < .84, k < .875, k < .91], [0, 1, 2, 3, 4, 5], 6)  # round, umbrella, tall, palm, red, pink, bush
+    if abs(LAT0) > 36: kind = np.array([0, 0, 2, 2, 0, 0, 6])[kind]             # palms, umbrellas and trees in red and pink flower only grow where it is warm
     size = np.select([kind == 0, kind == 1, kind == 2, kind == 3, kind == 6], [rng.uniform(7, 13, len(T)), rng.uniform(10, 17, len(T)), rng.uniform(12, 20, len(T)), rng.uniform(10, 16, len(T)), rng.uniform(3, 6, len(T))], rng.uniform(7, 11, len(T))) * np.where(street, .85, 1)
     tix, tiz = np.floor(T[:, 0] / CELL).astype(int), np.floor(T[:, 1] / CELL).astype(int); trec = np.column_stack((np.floor((T[:, 0] - tix * CELL) * .256), np.floor((T[:, 1] - tiz * CELL) * .256), kind * 32 + np.clip((size - 3) / .57, 0, 31).astype(int))).astype(np.uint8); o = np.lexsort((tiz, tix)); trec, tk = trec[o], (tix * 1000 + tiz)[o];
     tu, tf, tc = np.unique(tk, return_index=True, return_counts=True)
@@ -268,7 +269,7 @@ if __name__ == '__main__':
             open(f'{OUT}/city/{name}.bin', 'wb').write(data)
     say(len(names), 'blocks', round(sum(sizes) / 1e6, 1), 'MB, middle/largest KB', int(np.median(sizes) / 1e3), max(sizes) // 1000, 'roads', nroad)
     # far view: only the largest, in the same cell order
-    cut = np.sort(imp)[-FAR_BUILDINGS]; m = imp >= cut; far = np.column_stack((np.round(x[m]).astype('<i2').view(np.uint8).reshape(-1, 2), np.round(z[m]).astype('<i2').view(np.uint8).reshape(-1, 2), q_size(w[m]), q_size(d[m]), q_ang(an[m]), q_high(h[m])))
+    cut = np.sort(imp)[-min(FAR_BUILDINGS, len(imp))]; m = imp >= cut; far = np.column_stack((np.round(x[m]).astype('<i2').view(np.uint8).reshape(-1, 2), np.round(z[m]).astype('<i2').view(np.uint8).reshape(-1, 2), q_size(w[m]), q_size(d[m]), q_ang(an[m]), q_high(h[m])))
     rd = main_roads(CITY, WORK)[0]
     G = 200; nx, nz = (X1 - X0) // G, (Z1 - Z0) // G; cov = np.zeros((nz, nx)); np.add.at(cov, (np.clip(((z - Z0) / G).astype(int), 0, nz - 1), np.clip(((x - X0) / G).astype(int), 0, nx - 1)), w * d); cov = np.clip(cov / (G * G) * 2.2, 0, 1)
     open(f'{OUT}/far.bin', 'wb').write(far.tobytes()); open(f'{OUT}/roads.bin', 'wb').write(rd.tobytes())

@@ -1,4 +1,5 @@
-import { planner, scene, state, DAY } from '../state.js';
+import { CITY } from '../core/city.js';
+import { planner, scene, state, stations, DAY } from '../state.js';
 import { t } from '../i18n/index.js';
 import { $, isPhone, morph, pause, reducedMotion } from './base.js';
 import { clock, dayName } from './format.js';
@@ -13,7 +14,7 @@ let ticks = 0,
 
 const showClock = ({ day, t: time }) => {
   const count = planner.running(day, time).length,
-    trains = count ? t(count == 1 ? '1 train' : '{n} trains', { n: count }) : t('no trains'),
+    trains = count ? t(count == 1 ? '1 train' : '{n} trains', { n: count }) : stations.length ? t('no trains') : '',
     isOtherDay = (state.when || state.ride) && day != planner.now().day;
   morph(
     $('clock'),
@@ -72,8 +73,9 @@ export const tick = () => {
 };
 
 const HIGH = 7, // metres above the ground: on a viaduct
-  MIDDLE = { x: 3200, z: 100 },
-  MG_ROAD = { x: 1476, z: 22, d: 700, p: 0.3, a: 1.1 },
+  // where the view goes when there is no train to see: MG Road, in Bangalore
+  START = CITY.start ?? { x: 1476, z: 22, d: 700, p: 0.3, a: 1.1 },
+  MIDDLE = CITY.start ?? { x: 3200, z: 100 },
   CLEAR_OF_ROOF = 20, // seconds after a station
   BESIDE = { distances: [48, 60], tilts: [0.13, 0.2, 0.3, 0.45], seconds: [0, 1] }, // close to the train
   SHORTEST_SWING = 1600, // milliseconds
@@ -106,7 +108,7 @@ export const followAnyTrain = (another) => {
     ms = reducedMotion ? 1 : undefined;
   if (!target) {
     scene.unfollow();
-    return scene.goTo(MG_ROAD, ms);
+    return scene.goTo(START, ms);
   }
   const id = ++flightId,
     started = Date.now(),
@@ -127,13 +129,14 @@ export const followAnyTrain = (another) => {
 export const loadFirstHouses = () => {
   const position = trainToWatch()?.position;
   if (position) scene.loadCityAround(position.x, position.z, 700);
+  else if (CITY.start) scene.loadCityAround(START.x, START.z, 700);
 };
 /** Puts the view close to a train, at once. Gives the function that swings it out from there, in so many milliseconds */
 export const startAtTrain = async () => {
   const target = trainToWatch(),
     started = Date.now();
-  let from = { ...MG_ROAD, d: 1500, p: 0.2, a: MG_ROAD.a - 0.8 },
-    to = MG_ROAD;
+  let from = { ...START, d: 1500, p: 0.2, a: START.a - 0.8 },
+    to = START;
   if (target) {
     const { x, z } = target.position;
     while (scene.loadCityAround(x, z, 700) && Date.now() - started < 1200) {

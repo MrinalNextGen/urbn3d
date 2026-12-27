@@ -1,6 +1,7 @@
 """A 3D city from open map data, with one command. It needs only Python 3.11 or newer; what else it uses goes into work/venv.
 
   python3 tools/make_city.py Pune
+  python3 tools/make_city.py Copenhagen --km 6
   python3 tools/make_city.py Pune --km 8 --like mumbai --at 18.5204,73.8567
 
 Then: npm run dev, and open ?city=pune. The first time takes 5 to 30 minutes, much of it for downloads into work/pune (0.2 to 1 GB).
@@ -54,8 +55,8 @@ def read_wishes():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('name', help='the English name of the city')
     parser.add_argument('--at', metavar='LAT,LON', help='the middle, if the name is not found or not unique')
-    parser.add_argument('--km', type=int, help='how far to each side; without it, as far as the metro goes')
-    parser.add_argument('--like', choices=LOOKS, default='hyderabad', help='whose colours of houses and ground a new city starts with')
+    parser.add_argument('--km', type=int, help='how far to each side; without it, as far as the metro goes, or 6 where there is none')
+    parser.add_argument('--like', choices=LOOKS, help='whose colours of houses and ground a new city starts with; without it, dry ones in South Asia and green ones elsewhere')
     return parser.parse_args()
 
 

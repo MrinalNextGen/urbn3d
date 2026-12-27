@@ -5,12 +5,14 @@ varying vec3 vWorld, vNormal, vColour;
 varying float vGlow;
 
 void main() {
+  float across = position.z * LEFT,
+    faces = normal.z * LEFT; // the arm is over the road
   vWorld = vec3(
-    aStand.x + position.x * aStand.z - position.z * aStand.w,
+    aStand.x + position.x * aStand.z - across * aStand.w,
     position.y,
-    aStand.y + position.x * aStand.w + position.z * aStand.z
+    aStand.y + position.x * aStand.w + across * aStand.z
   );
-  vNormal = vec3(normal.x * aStand.z - normal.z * aStand.w, normal.y, normal.x * aStand.w + normal.z * aStand.z);
+  vNormal = vec3(normal.x * aStand.z - faces * aStand.w, normal.y, normal.x * aStand.w + faces * aStand.z);
   vColour = aColour.rgb;
   vGlow = min(aColour.a, 1.0);
   if (aColour.a > 1.5) {

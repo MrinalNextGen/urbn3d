@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, smooth } from './math.js';
 import { LOOK } from './city/look.js';
 import { CITY } from '../core/city.js';
+import { secondsAhead } from '../core/country.js';
 import { linearColour } from './geometry.js';
 import { ORDER } from './measures.js';
 import skyVertex from './shaders/sky.vert.glsl?raw';
@@ -53,7 +54,7 @@ const sunAt = (day, seconds) => {
     dayOfYear = Math.floor((day * 864e5 - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1,
     season = (((dayOfYear - 81) * 360) / 365) * RADIANS,
     minutesEarly = 9.87 * Math.sin(2 * season) - 7.53 * Math.cos(season) - 1.5 * Math.sin(season),
-    hourAngle = (seconds / 3600 + minutesEarly / 60 - (82.5 - CITY.lon) / 15 - 12) * 15 * RADIANS,
+    hourAngle = (seconds / 3600 + minutesEarly / 60 - secondsAhead() / 3600 + CITY.lon / 15 - 12) * 15 * RADIANS,
     declination = -23.44 * Math.cos((((dayOfYear + 10) * 360) / 365) * RADIANS) * RADIANS;
   const sine = Math.sin(LATITUDE) * Math.sin(declination) + Math.cos(LATITUDE) * Math.cos(declination) * Math.cos(hourAngle),
     height = Math.asin(sine),

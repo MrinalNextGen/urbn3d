@@ -8,6 +8,7 @@ import {
   duration,
   minutes,
   distance,
+  autoFareText,
   fareText,
   frequency,
   orList,
@@ -29,7 +30,7 @@ const exitMark = (exit, isEntrance) =>
   exit ? `<span class="exit-mark"><small>${t(isEntrance ? 'Entrance' : 'Exit')}</small>${exitBadge(exit)}</span>` : '';
 const paragraph = (html) => `<p>${html}</p>`;
 
-const autoText = ({ minutes: time, fare }) => commaList(t('about {time}', { time: minutes(time) }), fareText(fare));
+const autoText = ({ minutes: time, fare }) => commaList(t('about {time}', { time: minutes(time) }), autoFareText(fare));
 const walkToStop = (walk, stop) => t('{time} walk to the bus stop “{x}”', { time: minutes(walk), x: esc(stop.name) });
 
 const busStep = (time, connection, from, to) => {

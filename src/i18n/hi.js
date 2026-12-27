@@ -355,6 +355,8 @@ export default {
     'Auto at that time': 'उस समय ऑटो',
     'Auto now': 'अभी ऑटो',
     'Train times': 'ट्रेन के समय',
+    Drive: 'ड्राइव करें',
+    'The metro is a long way round for this trip.': 'इस यात्रा के लिए मेट्रो बहुत घूमकर जाती है।',
     'The metro is a long way round for this trip. An auto all the way takes about {time} and costs ₹{n}.':
       'इस यात्रा के लिए मेट्रो बहुत घूमकर जाती है। पूरा रास्ता ऑटो से लगभग {time} और ₹{n} लगेंगे।',
     'The next train leaves in {time}.': 'अगली ट्रेन {time} में चलेगी।',

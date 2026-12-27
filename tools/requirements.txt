@@ -4,3 +4,4 @@ overturemaps
 pillow
 pyarrow
 shapely
+tzfpy

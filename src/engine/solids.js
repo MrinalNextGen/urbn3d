@@ -12,13 +12,14 @@ export function makeSolids(world) {
   const { network, lineColours, makeMaterial, addMesh, onGround, camera, frustum, sphere } = world,
     lineIds = Object.keys(network.lines),
     uLineColours = { value: lineIds.map((line) => linearColour(lineColours[line])) };
+  if (!lineIds.length) uLineColours.value.push(linearColour('#83898f')); // a list for the shader can't be empty
 
   /** A material for copies of a model (see placeCopies) */
   const makePlacedMaterial = (defines, uniforms) =>
     makeMaterial(
       placedVertex,
       solidFragment,
-      { side: THREE.DoubleSide, defines: { LINES: lineIds.length, ...defines } },
+      { side: THREE.DoubleSide, defines: { LINES: Math.max(1, lineIds.length), ...defines } },
       { uLineColours, ...uniforms },
     );
   const placedMaterial = makePlacedMaterial();
