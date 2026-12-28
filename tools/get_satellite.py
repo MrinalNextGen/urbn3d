@@ -1,4 +1,4 @@
-"""The colours of the ground from space -> WORK/sat.png (the city) and public/data/CITY/land.webp (the land around it)
+"""The colours of the ground from space -> WORK/sat.png (the city) and WORK/land.png (the land around it)
 
   python tools/get_satellite.py CITY WORK
 
@@ -55,11 +55,10 @@ def picture_of(city, square, zoom, folder):
 
 def main():
     city, work = read_city(sys.argv[1]), Path(sys.argv[2])
-    city.data.mkdir(parents=True, exist_ok=True)
     near = picture_of(city, city.pictures['soil'], 14, work / 'tiles')
     near.save(work / 'sat.png')
     far = picture_of(city, city.pictures['land'], 11, work / 'tiles')
-    far.resize((1024, 1024), Image.LANCZOS).save(city.data / 'land.webp', quality=74, method=6)
+    far.resize((1024, 1024), Image.LANCZOS).save(work / 'land.png')
     print(city.id, near.size, far.size)
 
 

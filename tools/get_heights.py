@@ -1,4 +1,4 @@
-"""How high the buildings are, one number for every 90 m -> WORK/heights.npz
+"""How high the buildings are, one number for every 90 m -> WORK/heights.npz. Where there are any, in the land around -> WORK/built.png
 
   python tools/get_heights.py CITY WORK
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import imagecodecs
 import numpy as np
+from PIL import Image
 
 from city import read_city
 
@@ -73,40 +74,46 @@ def main():
     bits, packing, form = far.value(258)[0], far.value(259)[0], far.value(339)[0] if 339 in far.tags else 1
     predictor = far.value(317)[0] if 317 in far.tags else 1
     kind = np.dtype(far.order + {1: 'u', 2: 'i', 3: 'f'}[form] + str(bits // 8))
-    (top, left), (bottom, right) = (
-        city.to_degrees(city.west - 500, city.north - 500),
-        city.to_degrees(city.east + 500, city.south + 500),
-    )
-    columns = range(int((left - west) / step_x), int((right - west) / step_x) + 1)
-    rows = range(int((north - top) / step_y), int((north - bottom) / step_y) + 1)
-    print(width, height, kind, 'packing', packing, 'parts of', wide, 'x', tall, 'needs', len(columns), 'x', len(rows))
-    across = -(-width // wide)
-    heights = np.zeros((len(rows), len(columns)), np.float32)
-    first, last = columns[0] // wide, columns[-1] // wide
+    def read(x0, z0, x1, z1):
+        """The part between these sides, in metres of the city"""
+        (top, left), (bottom, right) = city.to_degrees(x0, z0), city.to_degrees(x1, z1)
+        columns = range(int((left - west) / step_x), int((right - west) / step_x) + 1)
+        rows = range(int((north - top) / step_y), int((north - bottom) / step_y) + 1)
+        print(width, height, kind, 'packing', packing, 'parts of', wide, 'x', tall, 'needs', len(columns), 'x', len(rows))
+        across = -(-width // wide)
+        heights = np.zeros((len(rows), len(columns)), np.float32)
+        first, last = columns[0] // wide, columns[-1] // wide
 
-    def paste(j):
-        offsets = far.value(324 if is_tiled else 273, j * across + first, last - first + 1)
-        sizes = far.value(325 if is_tiled else 279, j * across + first, last - first + 1)
-        for i, (offset, size) in enumerate(zip(offsets, sizes, strict=True), first):
-            if not size:
-                continue
-            data = fetch(offset, size)
-            data = {1: bytes, 5: imagecodecs.lzw_decode, 8: imagecodecs.zlib_decode, 32946: imagecodecs.zlib_decode}[packing](data)
-            lines = len(data) // (wide * bits // 8)
-            part = np.frombuffer(data, kind).reshape(lines, wide)
-            if predictor == 2:
-                part = np.cumsum(part, axis=1, dtype=kind)
-            y, x = j * tall - rows[0], i * wide - columns[0]
-            y0, x0 = max(0, y), max(0, x)
-            piece = part[y0 - y : max(0, len(rows) - y), x0 - x : len(columns) - x]
-            heights[y0 : y0 + piece.shape[0], x0 : x0 + piece.shape[1]] = piece
+        def paste(j):
+            offsets = far.value(324 if is_tiled else 273, j * across + first, last - first + 1)
+            sizes = far.value(325 if is_tiled else 279, j * across + first, last - first + 1)
+            for i, (offset, size) in enumerate(zip(offsets, sizes, strict=True), first):
+                if not size:
+                    continue
+                data = fetch(offset, size)
+                data = {1: bytes, 5: imagecodecs.lzw_decode, 8: imagecodecs.zlib_decode, 32946: imagecodecs.zlib_decode}[packing](data)
+                lines = len(data) // (wide * bits // 8)
+                part = np.frombuffer(data, kind).reshape(lines, wide)
+                if predictor == 2:
+                    part = np.cumsum(part, axis=1, dtype=kind)
+                y, x = j * tall - rows[0], i * wide - columns[0]
+                y0, x0 = max(0, y), max(0, x)
+                piece = part[y0 - y : max(0, len(rows) - y), x0 - x : len(columns) - x]
+                heights[y0 : y0 + piece.shape[0], x0 : x0 + piece.shape[1]] = piece
 
-    with ThreadPoolExecutor(6) as pool:
-        list(pool.map(paste, range(rows[0] // tall, rows[-1] // tall + 1)))
-    heights[(heights < 0) | (heights > 60000)] = 0
+        with ThreadPoolExecutor(6) as pool:
+            list(pool.map(paste, range(rows[0] // tall, rows[-1] // tall + 1)))
+        heights[(heights < 0) | (heights > 60000)] = 0
+        return heights, west + columns[0] * step_x, north - rows[0] * step_y
+
+    heights, left, top = read(city.west - 500, city.north - 500, city.east + 500, city.south + 500)
     known = heights[heights > 0]
     print('known', len(known), 'values', np.percentile(known, [10, 50, 90, 99, 100]))
-    np.savez_compressed(work / 'heights.npz', heights=heights, west=west + columns[0] * step_x, north=north - rows[0] * step_y, step=(step_x, step_y))
+    np.savez_compressed(work / 'heights.npz', heights=heights, west=left, north=top, step=(step_x, step_y))
+    # and where there are any houses in the land around, for build_surroundings.py
+    x, z, side = city.pictures['land']
+    around, *_ = read(x, z, x + side, z + side)
+    Image.fromarray(((around > 0) * 255).astype(np.uint8)).save(work / 'built.png')
 
 
 if __name__ == '__main__':

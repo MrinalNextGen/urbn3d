@@ -1,4 +1,4 @@
-attribute vec4 aRoad; // centimetres aside, decimetres along, half its width in centimetres, class: 0 is the largest, 10 more with traffic both ways
+attribute vec4 aRoad; // centimetres aside, decimetres along, half its width in centimetres, class: 0 is the largest, 10 more with traffic both ways, 20 more at its round ends
 varying vec3 vWorld;
 varying vec4 vRoad; // the same in metres
 
