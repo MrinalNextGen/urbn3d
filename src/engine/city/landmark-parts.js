@@ -241,7 +241,7 @@ export const fromMap = (points, { x, z, angle = 0 }) => {
 /**
  * Puts the landmarks of a city together. Each: { x, z, angle, room: [width, depth] around it where no plain houses are, isClear: no trees
  * either, up: metres of its floor above the streets, on a hill, boxes: [[x, z, width, depth, height]] for its shadow, in its own metres, make: (b) => …,
- * trees: [[x, z, kind, height]], people: [[x, z, y, angle]], see gardens.js }
+ * trees: [[x, z, kind, height]], people: [[x, z, y, angle]], see gardens.js, plain: the look of walls that name none, of stone if left out }
  */
 export const landmarkSet = (list) => {
   const rooms = [],
@@ -259,8 +259,8 @@ export const landmarkSet = (list) => {
     for (const [bx, bz, width, depth, height] of own)
       boxes.push([x + bx * cosine - bz * sine, z + bx * sine + bz * cosine, width, depth, angle, height]);
   }
-  const buildings = list.map(({ x, z, angle = 0, up = 0, make }) => () => {
-    const b = makeBuilder(STONE);
+  const buildings = list.map(({ x, z, angle = 0, up = 0, plain = STONE, make }) => () => {
+    const b = makeBuilder(plain);
     b.moveTo(x, z, angle, up);
     make(b);
     return b.finish();
