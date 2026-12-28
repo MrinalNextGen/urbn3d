@@ -74,8 +74,8 @@ def main():
             place = [float(value) for value in wishes.at.split(',')] if wishes.at else None
             new_city.write_measures(folder, work, wishes.name.strip(), place, wishes.km)
     for script in DOWNLOADS:
-        if script != 'get_heights' or not (work / 'heights.npz').exists():
-            if script != 'get_satellite' or not (work / 'sat.png').exists() or not (data / 'land.webp').exists():
+        if script != 'get_heights' or not (work / 'built.png').exists():
+            if script != 'get_satellite' or not (work / 'sat.png').exists() or not (work / 'land.png').exists():
                 run(script, id, work)
     if is_new and not (folder / 'build.json').exists():
         new_city.write_build(id, work)
