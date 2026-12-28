@@ -154,6 +154,8 @@ export const PALACE = {
     ...scatterTrees([-46, 18, 46, 44], 9, { kinds: ['bush', 'pink'], high: [1.6, 3], seed: 9 }),
   ],
   people: [...crowd([-20, 13, 20, 34], 26, { seed: 7 }), ...crowd([42, -2, 52, 8], 8, { seed: 8 })],
-  plain: PLAIN,
-  make: palace,
+  make: (b) => {
+    b.wear(PLAIN);
+    palace(b);
+  },
 };

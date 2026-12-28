@@ -88,6 +88,8 @@ export const PATALESHWAR = {
     ...scatterTrees([-26, -36, 26, 24], 40, { kinds: ['umbrella', 'round'], high: [10, 16], seed: 5, isFree: (x, z) => Math.abs(x) > 21 || z < -32 || z > 19 }), // prettier-ignore
   ],
   people: [...crowd([-11, 8, 11, 13], 9, { seed: 3 }), ...crowd([-12, -12, 12, -7], 7, { seed: 5 })],
-  plain: PLAIN,
-  make: cave,
+  make: (b) => {
+    b.wear(PLAIN);
+    cave(b);
+  },
 };
