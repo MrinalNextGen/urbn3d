@@ -82,7 +82,11 @@ def main():
     (data / 'city').mkdir(parents=True, exist_ok=True)
     for script in STEPS:
         run(script, id, work)
-    if 'offices' in json.loads((folder / 'build.json').read_text(encoding='utf-8')):
+    own = json.loads((folder / 'build.json').read_text(encoding='utf-8'))
+    if own.get('hills'):  # they are cut through along the roads, and then clear the houses out of the way
+        for script in ['build_hills', 'build_city', 'build_shapes']:
+            run(script, id, work)
+    if 'offices' in own:
         run('build_offices', id, work)
     run('build_street', id, work / 'ov/infrastructure.parquet')
     if is_new:

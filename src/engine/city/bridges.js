@@ -1,5 +1,6 @@
 import { CITY_SCENE } from '../../core/city-scene.js';
 import { clamp } from '../math.js';
+import { hillAt } from './hill-height.js';
 import { EDGE, heightAlong, measured } from './bridge-model.js';
 
 /* The streets of the map are flat. On the long bridges of a city the road is lifted, and so is what drives there */
@@ -25,6 +26,6 @@ const heightOn = (bridges, x, z) => {
 /** How high the road is at a place, null where no bridge is near */
 export const bridgeAt = (x, z) => heightOn(bridges, x, z);
 const floors = bridges.filter(({ isFloor }) => isFloor);
-/** How high the ground is that one stands on: a square on pillars counts, a road over a river does not */
-export const floorAt = floors.length ? (x, z) => heightOn(floors, x, z) ?? 0 : () => 0;
+/** How high the ground is that one stands on: a square on pillars counts, a road over a river does not, a hill does */
+export const floorAt = (x, z) => Math.max(hillAt(x, z), floors.length ? (heightOn(floors, x, z) ?? 0) : 0);
 export const liftAt = bridges.length ? (x, z) => Math.floor((bridgeAt(x, z) ?? 0) * SNAP) / SNAP : () => 0;

@@ -126,7 +126,7 @@
       "colour": "#19a5a0",
       "relations": [[7898597, 17876723]],
       "first": "5:55",
-      "firstSunday": "6:30",
+      "sunday": { "first": "6:30" },
       "last": "22:30",
       "every": [6.5, 7.5],
       "fare": "three",

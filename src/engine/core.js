@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CITY } from '../core/city.js';
 import { keptLevel } from './loop.js';
 import { clamp } from './math.js';
 import { makeTextures } from './textures/index.js';
@@ -14,7 +15,8 @@ const LEVELS = [
     { buildings: 10000, trees: 4000, cars: 100, roofs: 500, fullTo: 700, sharpness: [1, 1.4] },
     { buildings: 7000, trees: 2400, cars: 0, roofs: 0, fullTo: 600, sharpness: [0.75, 1.1] },
   ],
-  SIMPLE = 3; // from this level on, things are drawn in a simpler way
+  SIMPLE = 3, // from this level on, things are drawn in a simpler way
+  forCity = `const bool HAS_HILLS = ${Boolean(CITY.hasHills)};\n`;
 
 /** The renderer, the limits on work per frame and the helpers of all parts of the scene. Each part adds to this object what others need */
 export function makeCore(canvas, data, planner) {
@@ -80,6 +82,8 @@ export function makeCore(canvas, data, planner) {
     uShadowLook: { value: new THREE.Vector3() },
     uPlan: { value: null }, // see plan.js
     uPlanArea: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uHills: { value: null }, // see hills.js
+    uHillArea: { value: new THREE.Vector4(0, 0, 1, 1) },
   };
   const projected = new THREE.Vector3();
   // x, y: pixels from the top left. across, up: from -1 to 1. isAhead: not behind the camera
@@ -92,8 +96,8 @@ export function makeCore(canvas, data, planner) {
   const makeMaterial = (vertexShader, fragmentShader, options, ownUniforms) => {
     const material = new THREE.ShaderMaterial({
       uniforms: { ...uniforms, ...ownUniforms },
-      vertexShader: common + vertexShader,
-      fragmentShader: common + fragmentShader,
+      vertexShader: forCity + common + vertexShader,
+      fragmentShader: forCity + common + fragmentShader,
       ...options,
     });
     materials.add(material);

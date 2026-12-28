@@ -23,7 +23,8 @@ This writes a small folder that works at once, with plain houses and vehicles. T
 Places are in metres from the middle: x to the east, z to the south. With `npm run dev`, `metroWorld.view` in the console of the browser says where the camera looks.
 
 **The times and fares in `build.json` are examples.** Put in the published ones before you show a city to anyone: `first` and `last` train,
-`every`: minutes between trains in rush hours and outside, and `fares`: up to how many km, and the price.
+`every`: minutes between trains in rush hours and outside, and `fares`: up to how many km, and the price. Where a weekend is different, add
+`"saturday"` or `"sunday"` to the line, with what changes: `{ "first": "9:00" }`, or `null` for a day without trains.
 
 Without a metro there are no lines in `build.json`, and the app opens without the trip planner.
 
@@ -42,17 +43,19 @@ These keys of `city.json` are filled in by the command. Without them it is India
 
 Look at `hyderabad/` and `mumbai/` for complete ones.
 
-| In `index.js`        | What it does                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `look`               | Colours of walls, roofs, ground, trees, water and haze. All there are, with notes: `src/engine/city/look.js` |
-| `look.urban`         | From 0 to 1: how much of the ground between houses is paved                                                  |
-| `look.grassy`        | From -0.3 to 0.3: less or more grass                                                                         |
-| `look.weeds`         | From 0 to 1: how much green grows on lakes. 0 for the sea                                                    |
-| `shops`, `busStop`   | Signs over the shops with their font, colours of the shelters                                                |
-| `lamps`              | Strings of lights along a shore or an avenue: `{ every, colour, points }`                                    |
-| `languages`, `words` | Languages of the app. `src/i18n/city-words.js` puts the name of the city into the texts                      |
-| `opening`            | Pictures for the first two seconds: day, dusk and night                                                      |
-| `hasAirport`         | There is an `airport.json`: runways, terminals and planes                                                    |
+| In `index.js`        | What it does                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `look`               | Colours of walls, roofs, ground, trees, water and haze. All there are, with notes: `src/engine/city/look.js`  |
+| `look.urban`         | From 0 to 1: how much of the ground between houses is paved                                                   |
+| `look.grassy`        | From -0.3 to 0.3: less or more grass                                                                          |
+| `look.weeds`         | From 0 to 1: how much green grows on lakes. 0 for the sea                                                     |
+| `look.quarter`       | An old town: `areas` as x, z, width, depth, angle, a `facade` (`haveli`, `wood`, `colonial`), and its colours |
+| `shops`, `busStop`   | Signs over the shops with their font, colours of the shelters                                                 |
+| `lamps`              | Strings of lights along a shore or an avenue: `{ every, colour, points }`                                     |
+| `languages`, `words` | Languages of the app. `src/i18n/city-words.js` puts the name of the city into the texts                       |
+| `places`             | Names of places in other languages, where the map has none: `{ hi: { 'Prinsep Ghat': … } }`                   |
+| `opening`            | Pictures for the first two seconds: day, dusk and night                                                       |
+| `hasAirport`         | There is an `airport.json`: runways, terminals and planes                                                     |
 
 | In `scene.js`        | What it does                                                                                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -82,6 +85,7 @@ A sight with `isFar: true` is in the list but not on the tour.
 | `gothic-parts.js`         | Storeys with arched windows, tiled roofs, gables, pinnacles, verandas, clocks                 |
 | `statue-parts.js`         | Statues from smooth rings: standing, seated, dancing                                          |
 | `landmark-parts.js`       | Stadiums, floodlights, towers                                                                 |
+| `palace-parts.js`         | Balconies with domes, temple towers, roofs around a courtyard, walls that climb a hill        |
 | `gardens.js`              | Rows of trees, scattered trees, visitors                                                      |
 | `offices.js`              | Office blocks from their outlines, in seven looks (`offices.json`, see below)                 |
 | `rail-yard.js`            | A big railway station: platforms, tracks, long trains, foot bridges                           |
@@ -98,6 +102,8 @@ Some keys of `build.json` help the scripts. All are optional, and `cities/mumbai
 | `offices`   | A district of offices to draw with real outlines: its area, heights and names. `build_offices.py` makes `offices.json` |
 | `models`    | `[lat, lon, radius]`: no plain houses here                                                                             |
 | `towers`    | Towers the map lacks: `[lat, lon, width, depth, angle, height]`                                                        |
+| `hills`     | `true` for a city that is not flat. The heights are downloaded, and main roads are cut through                         |
+| `terraces`  | Level ground on a hill, for a palace: `[x, z, width, depth, angle, height]`                                            |
 | `notTowers` | Names of buildings with a wrong height                                                                                 |
 
 ## Vehicles

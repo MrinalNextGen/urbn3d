@@ -49,6 +49,12 @@ export const placeName = (name) => {
 export const signText = (text) => (dictionary ? text.split('/').map(placeName).join('/') : text);
 export const locale = () => (lang == 'en' ? `en-${CITY.country ?? 'IN'}` : `${lang}-IN`);
 
+// the sights have names of their own, and the city adds others
+const ownPlaces = (code) => ({
+  ...Object.fromEntries((CITY.sights ?? []).filter(({ name }) => name[code]).map(({ name }) => [name.en, name[code]])),
+  ...CITY.places?.[code],
+});
+
 let lastRequest = 0;
 // resolves to false when another language was asked for meanwhile
 export async function setLang(code) {
@@ -56,7 +62,7 @@ export async function setLang(code) {
   const id = ++lastRequest,
     file = FILES[code] && (await FILES[code]()).default,
     // the names of stations and places in these files are those of Bangalore
-    loaded = file && (CITY.id == 'bangalore' ? file : { ...file, stations: {}, future: {}, places: {} });
+    loaded = file && (CITY.id == 'bangalore' ? file : { ...file, stations: {}, future: {}, places: ownPlaces(code) });
   if (id != lastRequest) return false;
   dictionary = loaded ?? null;
   lang = code;

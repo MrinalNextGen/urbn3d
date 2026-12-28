@@ -12,7 +12,7 @@ import base64, glob, json, math, multiprocessing as mp, os, pickle, struct, sys,
 import numpy as np, pyarrow.parquet as pq, shapely
 from PIL import Image, ImageDraw
 from build_roads import main_roads
-from city import read_city
+from city import Hills, read_city
 
 CITY, WORK = read_city(sys.argv[1]), sys.argv[2]
 OUT = str(CITY.data)
@@ -160,7 +160,7 @@ class Mask:
             self.put((x[g, None] + p * c[g, None] - q * s[g, None]).ravel(), (z[g, None] + p * s[g, None] + q * c[g, None]).ravel())
 
 
-def trees(cells, mask, solid, rng, far_from_line):
+def trees(cells, mask, solid, rng, far_from_line, hills):
     """tree positions from how green and dark the satellite picture is, plus rows along streets"""
     a = np.asarray(Image.open(f'{WORK}/sat.png').convert('RGB')).astype(float); R, G, Bl = a[..., 0], a[..., 1], a[..., 2]; H, W = R.shape
     green = np.clip((340 - R - G - Bl) / 140, 0, 1) * np.clip((G - R + 15) / 22, 0, 1) * (Bl - R < 9)
@@ -168,7 +168,7 @@ def trees(cells, mask, solid, rng, far_from_line):
         i, j = ((x - SAT[0]) / (SAT[2] - SAT[0]) * W).astype(int), ((z - SAT[1]) / (SAT[3] - SAT[1]) * H).astype(int); ok = (i >= 0) & (j >= 0) & (i < W) & (j < H); v = np.zeros(len(x)); v[ok] = green[j[ok], i[ok]]; return v
     out = []
     for z0 in range(Z0, Z1, 2000):                      # canopy: a jittered 9 m grid, thinned by greenness
-        gx, gz = np.meshgrid(np.arange(X0, X1, 9.), np.arange(z0, z0 + 2000, 9.)); x, z = (v.ravel() + rng.uniform(-4, 4, v.size) for v in (gx, gz)); t = look(x, z); k = rng.random(len(x)) < t * .62 * far_from_line(x, z); x, z, t = x[k], z[k], t[k]; k = mask.free(x, z); out.append(np.column_stack((x[k], z[k], t[k], np.zeros(k.sum()))))
+        gx, gz = np.meshgrid(np.arange(X0, X1, 9.), np.arange(z0, z0 + 2000, 9.)); x, z = (v.ravel() + rng.uniform(-4, 4, v.size) for v in (gx, gz)); t = look(x, z); t = np.where(hills.over(x, z, 6), np.maximum(t, .22), t); k = rng.random(len(x)) < t * .62 * np.maximum(far_from_line(x, z), hills.over(x, z, 6)); x, z, t = x[k], z[k], t[k]; k = mask.free(x, z); out.append(np.column_stack((x[k], z[k], t[k], np.zeros(k.sum()))))
     P, N, C = [], [], []                                # streets: a tree every so often on both kerbs
     for v in cells.values():
         for c, one, p in v:
@@ -192,6 +192,9 @@ if __name__ == '__main__':
         with mp.get_context('spawn').Pool(2) as pool:
             r = pool.map_async(roads, [0]); B = np.vstack(pool.map(boxes, [(0, 2), (1, 2)])); cells = r.get()[0]
         pickle.dump((B, cells), open(saved, 'wb'), 5)
+    # inside a hill there is nothing
+    hills = Hills(CITY)
+    if hills.bytes: B = B[~hills.over(B[:, 0], B[:, 1], 5)]; cells = {k: kept for k, v in cells.items() if (kept := [r for r in v if hills.over(*r[2].T, 3).mean() < .34])}
     say('shapes ready'); rng = np.random.default_rng(4); h = heights(B, look, rng)
     # one outline this big without a height or storeys is a whole site: a campus, a power station, a school with its grounds
     k = ~((B[:, 5] > SITE) & np.isnan(B[:, 6]) & ~(B[:, 7] > 0) & (B[:, 8] == 0)); B, h = B[k], h[k]
@@ -236,10 +239,11 @@ if __name__ == '__main__':
     sea = np.asarray(sheet).astype(np.uint8); mask.m |= sea; solid.m |= sea; say('with water', round(float(mask.m.mean()), 3))
     line = rails if up else shapely.points(0, 0); gx, gz = np.meshgrid(np.arange(X0, X1 + 1, 500.), np.arange(Z0, Z1 + 1, 500.)); dl = shapely.distance(line, shapely.points(gx.ravel(), gz.ravel())).reshape(gx.shape)
     near_line = lambda x, z: np.interp(dl[np.clip(((z - Z0) / 500).round().astype(int), 0, dl.shape[0] - 1), np.clip(((x - X0) / 500).round().astype(int), 0, dl.shape[1] - 1)], [0, 3000, 7000], [1, .8, .3])
-    T = trees(cells, mask, solid, rng, near_line); say('trees', len(T))
+    T = trees(cells, mask, solid, rng, near_line, hills); say('trees', len(T))
     street, t = T[:, 3] > 0, T[:, 2]; k = rng.random(len(T)); kind = np.select([k < .42, k < .61, k < .77, k < .84, k < .875, k < .91], [0, 1, 2, 3, 4, 5], 6)  # round, umbrella, tall, palm, red, pink, bush
     if abs(LAT0) > 36: kind = np.array([0, 0, 2, 2, 0, 0, 6])[kind]             # palms, umbrellas and trees in red and pink flower only grow where it is warm
-    size = np.select([kind == 0, kind == 1, kind == 2, kind == 3, kind == 6], [rng.uniform(7, 13, len(T)), rng.uniform(10, 17, len(T)), rng.uniform(12, 20, len(T)), rng.uniform(10, 16, len(T)), rng.uniform(3, 6, len(T))], rng.uniform(7, 11, len(T))) * np.where(street, .85, 1)
+    wild = hills.over(T[:, 0], T[:, 1], 6); kind = np.where(wild, np.where(k < .55, 6, 0), kind)      # on a hill grow bushes and small round trees
+    size = np.select([wild, kind == 0, kind == 1, kind == 2, kind == 3, kind == 6], [rng.uniform(3, 6.5, len(T)), rng.uniform(7, 13, len(T)), rng.uniform(10, 17, len(T)), rng.uniform(12, 20, len(T)), rng.uniform(10, 16, len(T)), rng.uniform(3, 6, len(T))], rng.uniform(7, 11, len(T))) * np.where(street, .85, 1)
     tix, tiz = np.floor(T[:, 0] / CELL).astype(int), np.floor(T[:, 1] / CELL).astype(int); trec = np.column_stack((np.floor((T[:, 0] - tix * CELL) * .256), np.floor((T[:, 1] - tiz * CELL) * .256), kind * 32 + np.clip((size - 3) / .57, 0, 31).astype(int))).astype(np.uint8); o = np.lexsort((tiz, tix)); trec, tk = trec[o], (tix * 1000 + tiz)[o];
     tu, tf, tc = np.unique(tk, return_index=True, return_counts=True)
     # no train may run through the crown of a tree: beside the track a tree is narrow enough to stay clear of it, or low enough to stay under it. Looked at where the 3D view will put it

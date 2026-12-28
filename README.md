@@ -4,7 +4,7 @@ Real cities in 3D, in the browser: every house, street and tree from open map da
 
 ![Bangalore](docs/city.webp)
 
-- **Four cities so far:** Bangalore, Mumbai, Hyderabad and Delhi, each with its own colours, landmarks, buses and autos.
+- **Seven cities so far:** Bangalore, Mumbai, Hyderabad, Delhi, Ahmedabad, Jaipur and Kolkata, each with its own colours, landmarks, buses and autos.
 - **Look around:** from above, flying, walking, driving an auto, behind a bus, or on a tour of the landmarks.
 - **The metro:** trains, stations, tunnels, and trips from door to door with the right exit. It can be switched off.
 - **Light:** a city opens with about 3 to 4 MB and streams the rest. It lowers its detail by itself on slow devices, and works on phones.
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5190, or another city: `?city=mumbai`, `?city=hyderabad`, `?city=delhi`.
+Open http://127.0.0.1:5190, or another city: `?city=mumbai`, `?city=hyderabad`, `?city=delhi`, `?city=ahmedabad`, `?city=jaipur`, `?city=kolkata`.
 
 ## Your city, made by your AI
 

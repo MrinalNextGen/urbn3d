@@ -240,7 +240,7 @@ export const fromMap = (points, { x, z, angle = 0 }) => {
 
 /**
  * Puts the landmarks of a city together. Each: { x, z, angle, room: [width, depth] around it where no plain houses are, isClear: no trees
- * either, boxes: [[x, z, width, depth, height]] for its shadow, in its own metres, make: (b) => …,
+ * either, up: metres of its floor above the streets, on a hill, boxes: [[x, z, width, depth, height]] for its shadow, in its own metres, make: (b) => …,
  * trees: [[x, z, kind, height]], people: [[x, z, y, angle]], see gardens.js }
  */
 export const landmarkSet = (list) => {
@@ -249,19 +249,19 @@ export const landmarkSet = (list) => {
     boxes = [],
     trees = [],
     people = [];
-  for (const { x, z, angle = 0, room, isClear, boxes: own = [], trees: planted = [], people: visitors = [] } of list) {
+  for (const { x, z, angle = 0, up = 0, room, isClear, boxes: own = [], trees: planted = [], people: visitors = [] } of list) {
     const [cosine, sine] = [Math.cos(angle), Math.sin(angle)],
       placed = (px, pz) => ({ x: x + px * cosine - pz * sine, z: z + px * sine + pz * cosine });
     for (const [px, pz, kind, high] of planted) trees.push({ ...placed(px, pz), kind, high });
-    for (const [px, pz, y, turn] of visitors) people.push({ kind: 'person', ...placed(px, pz), y, angle: turn });
+    for (const [px, pz, y, turn] of visitors) people.push({ kind: 'person', ...placed(px, pz), y: y + up, angle: turn });
     if (room) rooms.push({ x, z, width: room[0], depth: room[1], angle });
     if (isClear) clearings.push([x, z, Math.hypot(...room) / 2]);
     for (const [bx, bz, width, depth, height] of own)
       boxes.push([x + bx * cosine - bz * sine, z + bx * sine + bz * cosine, width, depth, angle, height]);
   }
-  const buildings = list.map(({ x, z, angle = 0, make }) => () => {
+  const buildings = list.map(({ x, z, angle = 0, up = 0, make }) => () => {
     const b = makeBuilder(STONE);
-    b.moveTo(x, z, angle);
+    b.moveTo(x, z, angle, up);
     make(b);
     return b.finish();
   });

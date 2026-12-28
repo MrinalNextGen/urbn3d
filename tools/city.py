@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).parent.parent
 
 
@@ -36,6 +38,23 @@ class City:
                 best = slice(start, i)
             start = i + 1
         return best
+
+
+class Hills:
+    """hills.bin of build_hills.py. Flat where a city has none"""
+
+    def __init__(self, city):
+        path = city.data / 'hills.bin'
+        self.bytes = path.read_bytes() if path.exists() else None
+
+    def over(self, x, z, metres):
+        """At which of these places the hill is higher than so many metres"""
+        x, z = np.asarray(x), np.asarray(z)
+        if not self.bytes:
+            return np.zeros(x.shape, bool)
+        west, north, step, nx, nz = np.frombuffer(self.bytes[:20], '<i4')
+        high = np.frombuffer(self.bytes[20:], np.uint8).reshape(nz, nx)
+        return high[np.clip(((z - north) / step).round().astype(int), 0, nz - 1), np.clip(((x - west) / step).round().astype(int), 0, nx - 1)] > metres
 
 
 def read_city(id):

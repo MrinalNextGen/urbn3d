@@ -80,7 +80,7 @@ const makePainter = (colours, kinds, [left, top, wide, high], side, { back, fron
         context.textBaseline = 'middle';
         context.translate(toX(x), toY(y));
         context.scale(perMetreX / perMetreY, 1);
-        context.font = `${font} ${size * 1.3 * perMetreY}px "Anek Latin Variable","Anek Kannada Variable","Anek Devanagari Variable","Anek Telugu Variable",sans-serif`;
+        context.font = `${font} ${size * 1.3 * perMetreY}px "Anek Latin Variable","Anek Kannada Variable","Anek Devanagari Variable","Anek Telugu Variable","Anek Bangla Variable","Anek Gujarati Variable",sans-serif`;
         context.fillText(words, 0, 0, long * perMetreY);
         context.restore();
       },
@@ -157,7 +157,7 @@ export const makeSheets = (isSmall) => {
         colours.fillStyle = paint.boardInk ?? '#ffb02e';
         colours.textAlign = 'center';
         colours.textBaseline = 'middle';
-        colours.font = `700 ${h * 0.68}px "Anek Latin Variable","Anek Kannada Variable","Anek Devanagari Variable","Anek Telugu Variable",sans-serif`;
+        colours.font = `700 ${h * 0.68}px "Anek Latin Variable","Anek Kannada Variable","Anek Devanagari Variable","Anek Telugu Variable","Anek Bangla Variable","Anek Gujarati Variable",sans-serif`;
         colours.fillText(words, corner[0] + x + w / 2, top + h * 0.56, w * 0.94);
       });
     };

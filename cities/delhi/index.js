@@ -37,6 +37,19 @@ export default {
       'Rapid Metro': 'रैपिड मेट्रो',
     },
   }),
+  // places to search for, where neither the map nor the tour has their name
+  places: {
+    hi: {
+      'Parliament House': 'संसद भवन',
+      'Akshardham Temple': 'अक्षरधाम मंदिर',
+      'Chandni Chowk Market': 'चाँदनी चौक बाज़ार',
+      'Hauz Khas Village': 'हौज़ ख़ास विलेज',
+      'Indira Gandhi International Airport': 'इंदिरा गांधी अंतरराष्ट्रीय हवाई अड्डा',
+      'Sarojini Nagar Market': 'सरोजिनी नगर मार्केट',
+      'Arun Jaitley Stadium': 'अरुण जेटली स्टेडियम',
+      'Bharat Mandapam': 'भारत मंडपम',
+    },
+  },
   look: LOOK,
   metro: METRO,
   // of the first sight, for the opening

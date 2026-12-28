@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Jaipur"
+  },
+  "lat": 26.9155,
+  "lon": 75.819,
+  "metresPerLon": 99329,
+  "metresPerLat": 110802,
+  "country": "IN",
+  "timeZone": "Asia/Kolkata",
+  "drivesOnRight": false,
+  "squares": [-10, -10, 18, 24],
+  "pictures": {
+    "soil": [-14500, -11500, 27000],
+    "land": [-46000, -43000, 90000]
+  }
+}

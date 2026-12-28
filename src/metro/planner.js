@@ -13,7 +13,7 @@ import { makeSearch } from './planner/search.js';
  * data: net.json, buses: buses.json, files: { walks, busways }, which may be filled in later
  */
 export function makePlanner(data, buses, files = {}) {
-  const calendar = makeCalendar(data.exceptions),
+  const calendar = makeCalendar(data.exceptions, 'saturday' in data.svc),
     network = makeNetwork(data, { cardDiscount: CITY.metro.cardDiscount }),
     { stations } = network,
     exits = makeExits(data, stations),

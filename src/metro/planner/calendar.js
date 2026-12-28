@@ -1,7 +1,7 @@
 import { secondsAhead } from '../../core/country.js';
 
 export const DAY = 86400;
-const SERVICE_BY_WEEKDAY = ['sunday', 'monday', 'weekday', 'weekday', 'weekday', 'weekday', 'weekday'];
+const SERVICE_BY_WEEKDAY = ['sunday', 'monday', 'weekday', 'weekday', 'weekday', 'weekday', 'saturday'];
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -21,9 +21,13 @@ export const clock = (t) => {
   return `${hours % 12 || 12}:${pad(minutes % 60)} ${hours < 12 ? 'am' : 'pm'}`;
 };
 
-export function makeCalendar(exceptions) {
+/** hasSaturdays: the trains of Saturday are not those of Tuesday to Friday */
+export function makeCalendar(exceptions, hasSaturdays = false) {
   const dateKey = (day) => date(day).toISOString().slice(0, 10).replaceAll('-', '');
-  const serviceOf = (day) => exceptions[dateKey(day)] || SERVICE_BY_WEEKDAY[date(day).getUTCDay()];
+  const serviceOf = (day) => {
+    const service = exceptions[dateKey(day)] || SERVICE_BY_WEEKDAY[date(day).getUTCDay()];
+    return service == 'saturday' && !hasSaturdays ? 'weekday' : service;
+  };
   const isQuietDay = (day) => ['sunday', 'holiday'].includes(serviceOf(day)) || date(day).getUTCDay() == 6;
   return { serviceOf, isQuietDay };
 }

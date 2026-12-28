@@ -5,10 +5,17 @@ varying vec3 vWorld, vRight, vUp, vFront;
 varying float vHigh;
 flat varying vec2 vTree; // kind and a random number
 
+// metres
+float hillUnder(vec2 place) {
+  return HAS_HILLS
+    ? texture2D(uHills, (place - uHillArea.xy) / uHillArea.zw).r * 255.0 * (1.0 - uMap)
+    : 0.0;
+}
+
 void main() {
   float kind = kindOfTree(),
     chance = aTree.z;
-  vec3 foot = vec3(aPlace.x, 0.0, aPlace.y);
+  vec3 foot = vec3(aPlace.x, hillUnder(aPlace), aPlace.y);
   #ifdef SHADOW
   float height = heightOfTree() * 1.08;
   #else

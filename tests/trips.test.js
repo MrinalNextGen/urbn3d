@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DAY, makeEnds, makeRandom, planner, onlyBangalore, rounds, serviceDays } from './helpers.js';
+import { DAY, makeEnds, makeRandom, net, planner, onlyBangalore, rounds, serviceDays } from './helpers.js';
 
 const { stations, clock, trip, tripBy, metroTrips, connectionsOf, timed, insideMinutes, leadSeconds } = planner,
   days = Object.values(serviceDays),
@@ -128,6 +128,12 @@ test('trips to be there by a time arrive in time and leave as late as possible',
     ends = makeEnds(random),
     problems = [];
   const arrival = (ride) => ride.day * DAY + ride.arr + leadSeconds(ride.egress),
+    // some lines rest at the weekend, or start at noon. Then nothing may be in time, however early one leaves
+    hasRestDays = 'saturday' in net.svc,
+    isThere = (from, to, day, t) =>
+      [1, 2, 3, 4, 5].some((hours) =>
+        trip(from, to, day, t - hours * 3600)?.ways?.some((way) => arrival({ ...way.trip, egress: way.egress }) <= day * DAY + t),
+      ),
     leaving = (way, ride) => ride.day * DAY + ride.dep - leadSeconds(way.access);
   for (let n = 0; n < 250 * rounds; n++) {
     const [from, to] = randomEnds(ends),
@@ -138,7 +144,8 @@ test('trips to be there by a time arrive in time and leave as late as possible',
       say = (problem) => problems.push(`${describeTrip(from, to, day, t)}: ${problem}`);
     if (!result?.ways) continue;
     if (result.late) {
-      if (t > 9.5 * 3600 && t < 22 * 3600) say('nothing in time in the middle of the day');
+      if (t > 9.5 * 3600 && t < 22 * 3600 && (!hasRestDays || isThere(from, to, day, t)))
+        say('nothing in time in the middle of the day');
       continue;
     }
     for (const way of result.ways) {

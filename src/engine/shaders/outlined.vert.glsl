@@ -18,6 +18,7 @@ void main() {
   isTiled = false;
   vWorld = (modelMatrix * vec4(aCorner.xyz * 0.1, 1.0)).xyz;
   vNormal = normal;
+  lookAround(vWorld.xz);
   float picture = wallPicture(chance.x);
   vLook = vec3(picture, chance);
   vFloors = max(1.0, floor((height - 0.7) / 3.2 + 0.5));

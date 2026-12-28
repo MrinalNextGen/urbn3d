@@ -2,7 +2,7 @@ import { network, planner, stations, scene, state } from '../state.js';
 import { t, tn, stationName } from '../i18n/index.js';
 import { esc } from './base.js';
 import { icons } from './icons.js';
-import { clock, duration, countdown, badge, badges, lineColour, lineName } from './format.js';
+import { clock, dayName, duration, countdown, badge, badges, lineColour, lineName } from './format.js';
 import { exitList } from './exits.js';
 import { cityTime } from './when.js';
 
@@ -84,8 +84,12 @@ const directionHtml = ({ line, to, platform, departures, last, short }, time) =>
   );
 };
 const noMoreTrains = (index, day) => {
-  const [first] = planner.departuresFrom(index, day + 1, 0);
-  if (!first) return '';
+  const next = [1, 2, 3].find((ahead) => planner.departuresFrom(index, day + ahead, 0).length);
+  if (!next) return '';
+  const [first] = planner.departuresFrom(index, day + next, 0),
+    dayText = dayName(day + next);
+  if (next > 1)
+    return `<p class="note">${t('No more trains today. The next one is on {day} at {time}.', { day: dayText, time: clock(first.dep) })}</p>`;
   return `<p class="note">${t('No more trains today. The first one tomorrow is at {time}.', { time: clock(first.dep) })}</p>`;
 };
 const stationHead = (station) => {
