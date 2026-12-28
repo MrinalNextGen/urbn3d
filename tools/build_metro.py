@@ -184,6 +184,9 @@ class Metro:
                 return i
         tags = self.tags_near(name, place)
         own = self.build['language']
+        # before the city's own language is read, which may be Hindi
+        if hindi := self.build.get('hindi', {}).get(self.build.get('join', {}).get(shown, shown)):
+            tags = tags | {'name:hi': hindi}
         self.stations.append(
             dict(
                 key=key,
@@ -503,12 +506,8 @@ def main():
                 axes.append(points[max(0, i - 4) : i + 5])
     ids, (steps, fares), exits = metro.ids(), metro.fares(), metro.exits()
     alias, hindi = metro.build.get('alias', {}), metro.build.get('hindi', {})
-    for s in metro.stations:
-        s['hindi'] = hindi.get(s['name']) or s['hindi']
-        if metro.build['language'] == 'hi':
-            s['local'] = s['hindi'] or s['local']
     stations = [
-        [id, s['name'], s['name'], s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), s['hindi'] or s['local']]
+        [id, s['name'], s['name'], s['local'] or s['hindi'], round(s['x']), round(s['z']), s['below'], alias.get(s['name'], ''), hindi.get(s['name']) or s['hindi'] or s['local']]
         for id, s in zip(ids, metro.stations, strict=True)
     ]
     net = dict(
