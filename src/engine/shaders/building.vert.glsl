@@ -15,6 +15,7 @@ void main() {
   }
   #endif
   readBuilding();
+  lookAround(aPlace);
   vec2 facing = signs(turnedBack(uCamera.xz - aPlace));
   vec3 side = vec3(facing.x, 1.0, facing.y),
     p = position * vec3(width, height, depth) * side;

@@ -19,6 +19,7 @@ import { makeCity } from './engine/city/city.js';
 import { makeTracks } from './metro/tracks.js';
 import { makeStations } from './metro/stations.js';
 import { makeTunnels } from './metro/tunnels.js';
+import { makeHills } from './engine/city/hills.js';
 import { makeLandmarks } from './engine/city/landmarks.js';
 import { makeTrains } from './metro/trains.js';
 import { makePeople } from './metro/people.js';
@@ -121,6 +122,7 @@ export async function makeScene(canvas, labelBox, data, planner, fileUrl) {
       layers.enable(METRO);
     }
   await step();
+  makeHills(world);
   makeLandmarks(world);
   await step();
   makeCamera(world);

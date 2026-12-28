@@ -4,7 +4,7 @@ Real cities in 3D, in the browser: every house, street and tree from open map da
 
 ![Bangalore](docs/city.webp)
 
-- **Four cities so far:** Bangalore, Mumbai, Hyderabad and Delhi, each with its own colours, landmarks, buses and autos.
+- **Seven cities so far:** Bangalore, Mumbai, Hyderabad, Delhi, Ahmedabad, Jaipur and Kolkata, each with its own colours, landmarks, buses and autos.
 - **Look around:** from above, flying, walking, driving an auto, behind a bus, or on a tour of the landmarks.
 - **The metro:** trains, stations, tunnels, and trips from door to door with the right exit. It can be switched off.
 - **Light:** a city opens with about 3 to 4 MB and streams the rest. It lowers its detail by itself on slow devices, and works on phones.
@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5190, or another city: `?city=mumbai`, `?city=hyderabad`, `?city=delhi`.
+Open http://127.0.0.1:5190, or another city: `?city=mumbai`, `?city=hyderabad`, `?city=delhi`, `?city=ahmedabad`, `?city=jaipur`, `?city=kolkata`.
 
 ## Your city, made by your AI
 
@@ -104,7 +104,7 @@ tests/
 
 ## Contributing
 
-Branch from `qa` and open the pull request to `qa`; `main` only gets what was checked there. Run `npm run check` first. The data of a city is about 20 MB and git keeps every version of it, so commit `public/data/` only when the data itself changed.
+Bugs, landmarks and whole cities are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) says how. Branch from `qa` and open the pull request to `qa`. Show the city you built in [Discussions](https://github.com/prabhat-gp/urbn3d/discussions).
 
 ## Licence
 

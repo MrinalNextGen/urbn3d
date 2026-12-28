@@ -1,6 +1,8 @@
 import { DAY } from './calendar.js';
 import { MAX_TRAINS } from './network.js';
 
+const LONGEST_REST = 4; // days: some lines do not run at the weekend
+
 /**
  * Trains between stations. A run is one train from end to end: { pattern, start, end, line, dir }. Its pattern comes from net.json:
  * s the stations, a and d the seconds from the start to each arrival and departure, pf the platforms.
@@ -159,7 +161,7 @@ export function makeTimetable(data, network, { serviceOf }) {
   const metroTrips = (from, to, day, t, count = 5, maxTrains = MAX_TRAINS) => {
     const trips = [];
     if (from == to) return trips;
-    for (let offset = t < 7200 ? -1 : 0; offset < 2 && !trips.length; offset++) {
+    for (let offset = t < 7200 ? -1 : 0; offset < LONGEST_REST && !trips.length; offset++) {
       const service = serviceOf(day + offset);
       let time = offset > 0 ? 0 : t - offset * DAY;
       while (trips.length < count) {

@@ -9,10 +9,10 @@ roads, and base.json: how built-up each 200 m square is, for the whole city. Far
 Units are metres from the middle of the city: x to the east, z to the south.
 """
 import base64, glob, json, math, multiprocessing as mp, os, pickle, struct, sys, time
-import numpy as np, pyarrow.parquet as pq, shapely
+import numpy as np, pyarrow.parquet as pq, shapely, shapely.ops
 from PIL import Image, ImageDraw
 from build_roads import main_roads
-from city import read_city
+from city import Hills, read_city
 
 CITY, WORK = read_city(sys.argv[1]), sys.argv[2]
 OUT = str(CITY.data)
@@ -122,12 +122,40 @@ def q_high(h): return np.clip(np.round(np.sqrt(h / 200) * 255), 1, 255).astype(n
 
 
 ROAD = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4, 'residential': 5, 'unclassified': 5, 'living_street': 5, 'unknown': 5, 'service': 6}
+SHORT_TUNNEL = 90                                       # metres: an underpass. The 3D view has no road tunnels, and a gap in the street looks worse than a crossing
+def tunnels_cut(g, flags):
+    """the parts of a road that are not in a long tunnel. A flag without "between" counts for all of it"""
+    dark = [r.get('between') or [0, 1] for r in (flags or []) if 'is_tunnel' in (r['values'] or [])]; long = g.length
+    dark = [(a, b) for a, b in dark if (b - a) * long > SHORT_TUNNEL]
+    if not dark: return [g]
+    out, at = [], 0
+    for a, b in sorted(dark):
+        if a > at: out.append(shapely.ops.substring(g, at, a, normalized=True))
+        at = max(at, b)
+    if at < 1: out.append(shapely.ops.substring(g, at, 1, normalized=True))
+    return [p for p in out if p.length > 1]
+
+
+def joining(g, short):
+    """which of the short pieces lead from one road to another. Without them there are holes in the streets: between the two sides of an avenue, at a crossing"""
+    ends = shapely.points(np.vstack((shapely.get_coordinates(shapely.get_point(g, 0)), shapely.get_coordinates(shapely.get_point(g, -1))))); n = len(g); tree = shapely.STRtree(g); out = short.copy()
+    for _ in range(4):                                  # a row of short pieces goes when its last one leads nowhere
+        i = np.nonzero(out)[0]; free = np.zeros(n, bool)
+        for e in (0, n):
+            a, b = tree.query(ends[i + e], predicate='dwithin', distance=.3); ok = (b != i[a]) & (~short | out)[b]; free[np.setdiff1d(i, i[a[ok]])] = True
+        if not free.any(): break
+        out &= ~free
+    return out
+
+
 def roads(_):
     """polylines cut into 1 km cells: {cell: [(class, oneway, points)]}"""
     t = pq.read_table(f'{WORK}/ov/segment.parquet', columns=['class', 'subtype', 'geometry', 'access_restrictions', 'road_flags']); cl = t['class'].to_pylist(); sub = t['subtype'].to_pylist(); acc = t['access_restrictions'].to_pylist(); fl = t['road_flags'].to_pylist()
-    keep = np.array([s == 'road' and c in ROAD and not any('is_tunnel' in (f['values'] or []) for f in (r or [])) for s, c, r in zip(sub, cl, fl)]); idx = np.nonzero(keep)[0]
+    keep = np.array([s == 'road' and c in ROAD for s, c in zip(sub, cl)]); idx = np.nonzero(keep)[0]
     one = lambda a: any(r['access_type'] == 'denied' and r.get('when') and r['when'].get('heading') == 'backward' and not r['when'].get('mode') for r in (a or []))
-    code = np.array([ROAD[cl[i]] for i in idx]); ow = np.array([one(acc[i]) for i in idx]); g = shapely.transform(shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)[idx]), to_m); L = shapely.length(g); ok = (L > 12) & ~((code == 6) & (L < 45)); g, code, ow = g[ok], code[ok], ow[ok]
+    code = np.array([ROAD[cl[i]] for i in idx]); ow = np.array([one(acc[i]) for i in idx]); g = shapely.transform(shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)[idx]), to_m)
+    parts = [tunnels_cut(s, fl[i]) if fl[i] else [s] for s, i in zip(g, idx)]; n = [len(p) for p in parts]; g, code, ow = np.array([s for p in parts for s in p]), np.repeat(code, n), np.repeat(ow, n)
+    L = shapely.length(g); short = (L <= 12) | ((code == 6) & (L < 45)); ok = ~short | joining(g, short); say('short pieces', int(short.sum()), 'that join streets', int(ok[short].sum())); g, code, ow = g[ok], code[ok], ow[ok]
     cells = {}
     for c in range(7):
         for w in (False, True):
@@ -160,7 +188,7 @@ class Mask:
             self.put((x[g, None] + p * c[g, None] - q * s[g, None]).ravel(), (z[g, None] + p * s[g, None] + q * c[g, None]).ravel())
 
 
-def trees(cells, mask, solid, rng, far_from_line):
+def trees(cells, mask, solid, rng, far_from_line, hills):
     """tree positions from how green and dark the satellite picture is, plus rows along streets"""
     a = np.asarray(Image.open(f'{WORK}/sat.png').convert('RGB')).astype(float); R, G, Bl = a[..., 0], a[..., 1], a[..., 2]; H, W = R.shape
     green = np.clip((340 - R - G - Bl) / 140, 0, 1) * np.clip((G - R + 15) / 22, 0, 1) * (Bl - R < 9)
@@ -168,7 +196,7 @@ def trees(cells, mask, solid, rng, far_from_line):
         i, j = ((x - SAT[0]) / (SAT[2] - SAT[0]) * W).astype(int), ((z - SAT[1]) / (SAT[3] - SAT[1]) * H).astype(int); ok = (i >= 0) & (j >= 0) & (i < W) & (j < H); v = np.zeros(len(x)); v[ok] = green[j[ok], i[ok]]; return v
     out = []
     for z0 in range(Z0, Z1, 2000):                      # canopy: a jittered 9 m grid, thinned by greenness
-        gx, gz = np.meshgrid(np.arange(X0, X1, 9.), np.arange(z0, z0 + 2000, 9.)); x, z = (v.ravel() + rng.uniform(-4, 4, v.size) for v in (gx, gz)); t = look(x, z); k = rng.random(len(x)) < t * .62 * far_from_line(x, z); x, z, t = x[k], z[k], t[k]; k = mask.free(x, z); out.append(np.column_stack((x[k], z[k], t[k], np.zeros(k.sum()))))
+        gx, gz = np.meshgrid(np.arange(X0, X1, 9.), np.arange(z0, z0 + 2000, 9.)); x, z = (v.ravel() + rng.uniform(-4, 4, v.size) for v in (gx, gz)); t = look(x, z); t = np.where(hills.over(x, z, 6), np.maximum(t, .22), t); k = rng.random(len(x)) < t * .62 * np.maximum(far_from_line(x, z), hills.over(x, z, 6)); x, z, t = x[k], z[k], t[k]; k = mask.free(x, z); out.append(np.column_stack((x[k], z[k], t[k], np.zeros(k.sum()))))
     P, N, C = [], [], []                                # streets: a tree every so often on both kerbs
     for v in cells.values():
         for c, one, p in v:
@@ -186,12 +214,15 @@ def trees(cells, mask, solid, rng, far_from_line):
 
 if __name__ == '__main__':
     os.makedirs(f'{OUT}/city', exist_ok=True); net = json.load(open(f'{WORK}/net.json')); look = height_map()
-    saved = f'{WORK}/shapes.pkl'                        # reading the raw files is the slow part; delete this file after a new download
-    if os.path.exists(saved): B, cells = pickle.load(open(saved, 'rb'))[:2]
+    saved = f'{WORK}/shapes.pkl'                        # reading the raw files is the slow part; delete this file after a new download. A change in this script makes it anew
+    if os.path.exists(saved) and os.path.getmtime(saved) > os.path.getmtime(__file__): B, cells = pickle.load(open(saved, 'rb'))[:2]
     else:
         with mp.get_context('spawn').Pool(2) as pool:
             r = pool.map_async(roads, [0]); B = np.vstack(pool.map(boxes, [(0, 2), (1, 2)])); cells = r.get()[0]
         pickle.dump((B, cells), open(saved, 'wb'), 5)
+    # inside a hill there is nothing
+    hills = Hills(CITY)
+    if hills.bytes: B = B[~hills.over(B[:, 0], B[:, 1], 5)]; cells = {k: kept for k, v in cells.items() if (kept := [r for r in v if hills.over(*r[2].T, 3).mean() < .34])}
     say('shapes ready'); rng = np.random.default_rng(4); h = heights(B, look, rng)
     # one outline this big without a height or storeys is a whole site: a campus, a power station, a school with its grounds
     k = ~((B[:, 5] > SITE) & np.isnan(B[:, 6]) & ~(B[:, 7] > 0) & (B[:, 8] == 0)); B, h = B[k], h[k]
@@ -236,10 +267,11 @@ if __name__ == '__main__':
     sea = np.asarray(sheet).astype(np.uint8); mask.m |= sea; solid.m |= sea; say('with water', round(float(mask.m.mean()), 3))
     line = rails if up else shapely.points(0, 0); gx, gz = np.meshgrid(np.arange(X0, X1 + 1, 500.), np.arange(Z0, Z1 + 1, 500.)); dl = shapely.distance(line, shapely.points(gx.ravel(), gz.ravel())).reshape(gx.shape)
     near_line = lambda x, z: np.interp(dl[np.clip(((z - Z0) / 500).round().astype(int), 0, dl.shape[0] - 1), np.clip(((x - X0) / 500).round().astype(int), 0, dl.shape[1] - 1)], [0, 3000, 7000], [1, .8, .3])
-    T = trees(cells, mask, solid, rng, near_line); say('trees', len(T))
+    T = trees(cells, mask, solid, rng, near_line, hills); say('trees', len(T))
     street, t = T[:, 3] > 0, T[:, 2]; k = rng.random(len(T)); kind = np.select([k < .42, k < .61, k < .77, k < .84, k < .875, k < .91], [0, 1, 2, 3, 4, 5], 6)  # round, umbrella, tall, palm, red, pink, bush
     if abs(LAT0) > 36: kind = np.array([0, 0, 2, 2, 0, 0, 6])[kind]             # palms, umbrellas and trees in red and pink flower only grow where it is warm
-    size = np.select([kind == 0, kind == 1, kind == 2, kind == 3, kind == 6], [rng.uniform(7, 13, len(T)), rng.uniform(10, 17, len(T)), rng.uniform(12, 20, len(T)), rng.uniform(10, 16, len(T)), rng.uniform(3, 6, len(T))], rng.uniform(7, 11, len(T))) * np.where(street, .85, 1)
+    wild = hills.over(T[:, 0], T[:, 1], 6); kind = np.where(wild, np.where(k < .55, 6, 0), kind)      # on a hill grow bushes and small round trees
+    size = np.select([wild, kind == 0, kind == 1, kind == 2, kind == 3, kind == 6], [rng.uniform(3, 6.5, len(T)), rng.uniform(7, 13, len(T)), rng.uniform(10, 17, len(T)), rng.uniform(12, 20, len(T)), rng.uniform(10, 16, len(T)), rng.uniform(3, 6, len(T))], rng.uniform(7, 11, len(T))) * np.where(street, .85, 1)
     tix, tiz = np.floor(T[:, 0] / CELL).astype(int), np.floor(T[:, 1] / CELL).astype(int); trec = np.column_stack((np.floor((T[:, 0] - tix * CELL) * .256), np.floor((T[:, 1] - tiz * CELL) * .256), kind * 32 + np.clip((size - 3) / .57, 0, 31).astype(int))).astype(np.uint8); o = np.lexsort((tiz, tix)); trec, tk = trec[o], (tix * 1000 + tiz)[o];
     tu, tf, tc = np.unique(tk, return_index=True, return_counts=True)
     # no train may run through the crown of a tree: beside the track a tree is narrow enough to stay clear of it, or low enough to stay under it. Looked at where the 3D view will put it

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CITY } from '../../core/city.js';
 import { prepare } from './canvas.js';
+import { OLD_SHOPS, OLD_WALLS, trimShop } from './old-town.js';
 import { CELL, GLASS, PLAIN, SIGN, makePainter } from './painter.js';
 
 const PLASTER = '#dcd8cf',
@@ -284,9 +285,10 @@ const INSIDES = [
     p.box(x + 58, y + 43, 14, 11, '#b7bcc0', 110);
   },
 ];
-// sixteen of them, at street level
-const shops = (p) => {
-  const { context } = p;
+// sixteen of them, at street level. old: how they look in an old quarter, see old-town.js
+const shops = (old) => (p) => {
+  const { context } = p,
+    { board, ink } = OLD_SHOPS[old] ?? {};
   fill(p, '#b9b4aa');
   p.eachCell((x, y, column, row) => {
     const number = column + row * 4,
@@ -303,9 +305,10 @@ const shops = (p) => {
       p.box(x + 5, y + 122, 118, 6, '#8f8a80', PLAIN); // a step
     }
     for (const side of [0, 122]) p.box(x + side, y + 38, 6, 90, '#a7a197', PLAIN);
-    p.box(x + 2, y + 5, 124, 35, colour, SIGN);
+    if (old) trimShop(p, old, x, y);
+    p.box(x + 2, y + 5, 124, 35, board ?? colour, SIGN);
     p.box(x + 2, y + 5, 124, 2, '#ffffff55', SIGN);
-    context.fillStyle = colour == YELLOW || colour == CREAM ? '#3a1512' : '#fff';
+    context.fillStyle = ink ?? (colour == YELLOW || colour == CREAM ? '#3a1512' : '#fff');
     context.textAlign = 'center';
     context.font = `600 19px ${LOCAL}`;
     context.fillText(local, x + 64, y + 21);
@@ -345,8 +348,9 @@ const metalRoof = (p) => {
   for (let y = 0; y < 512; y += 171) p.shade(0, y, 512, 8, 0.28, 0);
 };
 
+const QUARTER = CITY.look?.quarter;
 // the order counts: building.vert.glsl and building.frag.glsl use the numbers. The first value makes every picture random in its own way
-const FACADES = [
+export const FACADES = [
   [3, plainHouse],
   [5, houseWithBalconies],
   [9, olderHouse],
@@ -356,10 +360,11 @@ const FACADES = [
   [25, office],
   [29, glassTower([58, 84, 100], false)],
   [31, glassTower([56, 66, 66], true)],
-  [37, shops],
+  [37, shops()],
   [41, workshop],
   [43, concreteRoof],
   [47, metalRoof],
+  ...(QUARTER ? [OLD_WALLS[QUARTER.facade], [67, shops(QUARTER.facade)]] : []),
 ];
 /** size: of one picture, in pixels */
 export const paintFacades = (size) => {

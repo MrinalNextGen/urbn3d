@@ -27,6 +27,22 @@ export default {
       Green: 'ग्रीन',
     },
   }),
+  // places to search for, where neither the map nor the tour has their name
+  places: {
+    hi: {
+      'Durgam Cheruvu Cable Bridge': 'दुर्गम चेरुवु केबल ब्रिज',
+      'Cyber Towers': 'साइबर टावर्स',
+      'T-Hub': 'टी-हब',
+      'Salar Jung Museum': 'सालार जंग संग्रहालय',
+      'Chowmahalla Palace': 'चौमहल्ला पैलेस',
+      'Telangana Secretariat': 'तेलंगाना सचिवालय',
+      'Nehru Zoological Park': 'नेहरू चिड़ियाघर',
+      'Ramoji Film City': 'रामोजी फ़िल्म सिटी',
+      'Banjara Hills': 'बंजारा हिल्स',
+      'Jubilee Hills': 'जुबली हिल्स',
+      Gachibowli: 'गाचीबोवली',
+    },
+  },
   look: LOOK,
   metro: METRO,
   // of the first sight, for the opening

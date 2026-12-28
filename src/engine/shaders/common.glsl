@@ -10,6 +10,8 @@ uniform vec4 uCutaway; // x and z of the station that is shown cut open, 1 if th
 
 uniform sampler2D uPlan; // how high the houses are, seen from above: see plan.js
 uniform vec4 uPlanArea; // its west and north edge, its size in metres, how much it counts
+uniform sampler2D uHills; // metres above the streets / 255: see hills.js
+uniform vec4 uHillArea; // its west and north edge, its size in metres
 
 float random(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);

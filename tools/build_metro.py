@@ -135,6 +135,7 @@ class Metro:
         self.nodes = [e for e in elements if e['type'] != 'relation' and ('lat' in e or 'center' in e)]
         self.stations = []  # { name, local, hindi, x, z, spots }
         self.lines, self.patterns, self.starts = {}, [], collections.defaultdict(list)
+        self.day_kinds = DAY_KINDS + ['saturday'] * any('saturday' in line for line in self.build['lines'].values())
         self.tunnels = self.tunnel_index()
 
     def xz(self, spot):
@@ -313,12 +314,14 @@ class Metro:
             self.patterns.append(
                 dict(l=key, dir=direction, s=[numbers[i] for i in order], pf=platform * len(order), a=arrivals, d=departures)
             )
-            for kind in DAY_KINDS:
-                first = line.get('firstSunday', line['first']) if kind in ('sunday', 'holiday') else line['first']
-                self.starts[kind].append(self.starts_of(line, seconds_of(first), seconds_of(line['last']), kind))
+            for kind in self.day_kinds:
+                # Saturday, Sunday and holidays may have hours of their own, or no trains: None
+                hours = line.get('sunday' if kind == 'holiday' else kind, {})
+                self.starts[kind].append([] if hours is None else self.starts_of(line | hours, kind))
 
     @staticmethod
-    def starts_of(line, first, last, kind):
+    def starts_of(line, kind):
+        first, last = seconds_of(line['first']), seconds_of(line['last'])
         peak, calm = (round(minutes * 60) for minutes in line['every'])
         starts, time = [], first
         while time < last:

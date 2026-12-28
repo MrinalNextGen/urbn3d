@@ -63,6 +63,9 @@ const USUAL = {
   water: [1, 1, 1],
   weeds: 1, // how much green grows on the water
   painted: [1, 1, 1], // the roofs far away
+  // an old quarter with walls of its own: { areas: [[x, z, width, depth, angle], …], facade: 'haveli', 'wood' or 'colonial' (see
+  // textures/old-town.js), walls: like those above }
+  quarter: null,
   haze: { colour: '#c0cfdc', share: 0, thick: 1 }, // mixed into the haze of the day, and how much thicker the air is
 };
 export const LOOK = { ...USUAL, ...CITY.look };
@@ -76,9 +79,17 @@ const number = (value) => value.toFixed(3),
   makePalette = (name, rows) => `vec3 ${name}(float r) {\n  ${chosen(rows, vector)}\n}\n`,
   makeChoice = (name, rows) => `float ${name}(float r) {\n  ${chosen(rows, number)}\n}\n`;
 
+// whether a place is in the old quarter
+const quarterTest = `bool isInQuarter(vec2 p) {
+  ${(LOOK.quarter?.areas ?? []).map(([x, z, width, depth, angle = 0]) => `if (all(lessThan(abs(mat2(${[Math.cos(angle), -Math.sin(angle), Math.sin(angle), Math.cos(angle)].map(number).join(',')}) * (p - vec2(${number(x)}, ${number(z)}))), vec2(${number(width / 2)}, ${number(depth / 2)})))) return true;`).join('\n  ')}
+  return false;
+}\n`; // prettier-ignore
+
 /** Comes before the shaders for buildings */
 export const buildingColours =
   makePalette('wallColour', LOOK.walls) +
+  makePalette('quarterColour', LOOK.quarter?.walls ?? LOOK.walls) +
+  quarterTest +
   makePalette('roofColour', LOOK.roofs) +
   makePalette('shedRoofColour', LOOK.sheds) +
   makePalette('hutRoofColour', LOOK.huts ?? LOOK.roofs) +
@@ -92,4 +103,5 @@ export const tiledShare = `const vec2 TILED = vec2(${LOOK.tiled.map(number).join
 export const groundColours = ['ground', 'grass', 'leaves', 'water', 'painted']
   .map((name) => `const vec3 ${name.toUpperCase()}_TINT = ${vector(LOOK[name])};\n`)
   .join('')
-  .concat(`const float GRASSY = ${number(LOOK.grassy)}, URBAN = ${number(LOOK.urban)}, WEEDS = ${number(LOOK.weeds)};\n`);
+  .concat(`const float GRASSY = ${number(LOOK.grassy)}, URBAN = ${number(LOOK.urban)}, WEEDS = ${number(LOOK.weeds)};\n`)
+  .concat(`const bool HAS_QUARTER = ${Boolean(LOOK.quarter)};\n`, quarterTest);

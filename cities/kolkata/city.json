@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Kolkata"
+  },
+  "lat": 22.5726,
+  "lon": 88.3639,
+  "metresPerLon": 102842,
+  "metresPerLat": 110738,
+  "country": "IN",
+  "timeZone": "Asia/Kolkata",
+  "drivesOnRight": false,
+  "squares": [-10, -12, 24, 28],
+  "pictures": {
+    "soil": [-13500, -13500, 31000],
+    "land": [-43000, -43000, 90000]
+  }
+}

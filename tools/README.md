@@ -18,6 +18,7 @@ These scripts make the files in `public/data/`. Two ways:
 | `get_satellite.py`      | The colours of the ground, from Sentinel-2                                                    |
 | `build_metro.py`        | Lines, trains and fares: `net.json`                                                           |
 | `build_city.py`         | Houses, streets and trees in squares: `city/`, `far.bin`, `roads.bin`, `base.json`            |
+| `build_hills.py`        | Hills, if `build.json` has `hills`: `hills.bin`                                               |
 | `build_shapes.py`       | The real outlines of houses that are not plain boxes                                          |
 | `build_surroundings.py` | The drawn map, names, footpaths, green and bare ground                                        |
 | `build_towers.py`       | The highest towers: `cities/NAME/towers.json`                                                 |
@@ -135,7 +136,7 @@ python tools/build_airport_town.py bangalore WORK  # what stands around the airp
 
 The last one reads two answers of the Overpass API of OpenStreetMap for the area around the airport, with `out geom`: `air_roads.json` (ways with `highway`) and `air_areas.json` (`building`, `landuse`, `natural`, `leisure`, `amenity=parking`).
 
-The terminals of Mumbai, Delhi and Hyderabad are models of their own, in `cities/CITY/airport/`. `"terminals"` in `cities/CITY/build.json` names their outlines on the map. After a new `build_airport.py`, and before `build_airport_town.py` and the copy for it:
+The terminals of every city but Bangalore are models of their own, in `cities/CITY/airport/`. `"terminals"` in `cities/CITY/build.json` names their outlines on the map. After a new `build_airport.py`, and before `build_airport_town.py` and the copy for it:
 
 ```bash
 python tools/build_terminals.py mumbai AREAS.json  # an answer of the Overpass API for the area around the airport, with `out geom`

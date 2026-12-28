@@ -28,6 +28,17 @@ export default {
       'Line 3': 'लाइन 3',
     },
   }),
+  // places to search for, where neither the map nor the tour has their name
+  places: {
+    hi: {
+      'Chhatrapati Shivaji Maharaj Terminus': 'छत्रपति शिवाजी महाराज टर्मिनस',
+      'Juhu Beach': 'जुहू बीच',
+      'Bandra Worli Sea Link': 'बांद्रा-वर्ली सी लिंक',
+      'Chhatrapati Shivaji Maharaj International Airport': 'छत्रपति शिवाजी महाराज अंतरराष्ट्रीय हवाई अड्डा',
+      'Mount Mary Basilica': 'माउंट मेरी बेसिलिका',
+      'Colaba Causeway': 'कोलाबा कॉज़वे',
+    },
+  },
   look: LOOK,
   metro: METRO,
   // of the first sight, for the opening

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { IS_SOUTH_ASIA, LEFT } from '../../core/country.js';
+import { hillAt } from '../city/hill-height.js';
 import { clamp, smooth, wrapAngle } from '../math.js';
 
 const EYES = 1.68, // metres
@@ -7,6 +8,7 @@ const EYES = 1.68, // metres
   RUN = 8,
   HIGHEST = 1800,
   FLY_LOWEST = 2.2,
+  OVER_HILL = 12,
   AROUND = 26, // metres in which walls are looked for
   BODY = 0.45, // metres kept free around somebody who walks
   DRIVEN = IS_SOUTH_ASIA ? 'rickshaw' : 'taxi',
@@ -74,11 +76,12 @@ export function makeFree(world) {
 
   const goByFoot = (dt) => {
     const isFlying = mode == 'fly',
-      pace = isFlying ? clamp(at.y * 0.9, 9, 420) * (wish.isFast ? 2.6 : 1) : wish.isFast ? RUN : WALK,
+      hill = hillAt(at.x, at.z),
+      pace = isFlying ? clamp((at.y - hill) * 0.9, 9, 420) * (wish.isFast ? 2.6 : 1) : wish.isFast ? RUN : WALK,
       [sine, cosine] = [Math.sin(heading), Math.cos(heading)],
       // ahead is level, like a drone. Only a look far up or down climbs or sinks too, and never to the ground
       slope = isFlying ? Math.sign(pitch) * Math.max(0, Math.abs(pitch) - 0.45) * wish.ahead : 0,
-      climb = slope < 0 ? slope * clamp((at.y - 25) / 60) : slope,
+      climb = slope < 0 ? slope * clamp((at.y - hill - 25) / 60) : slope,
       goal = [
         (sine * wish.ahead + cosine * wish.right) * pace,
         (climb + wish.up * 0.7) * pace,
@@ -94,11 +97,15 @@ export function makeFree(world) {
       const y = clamp(at.y + speed.y * dt, FLY_LOWEST, HIGHEST);
       if (y > at.y || isFree(at.x, y, at.z, 1)) at.y = y;
       moveBy(at, speed.x * dt, speed.z * dt, 1.6, at.y);
+      // over a hill, and not into it
+      const lowest = Math.max(hillAt(at.x, at.z), hillAt(at.x + speed.x * 1.5, at.z + speed.z * 1.5));
+      if (lowest) at.y += Math.max(0, lowest + OVER_HILL - at.y) * softly(3, dt);
+      at.y = Math.max(at.y, hillAt(at.x, at.z) + FLY_LOWEST);
     } else {
-      moveBy(at, speed.x * dt, speed.z * dt, BODY, 1);
+      moveBy(at, speed.x * dt, speed.z * dt, BODY, hill + 1);
       const steps = Math.hypot(speed.x, speed.z);
       stride += steps * dt;
-      at.y += (EYES + Math.sin(stride * 4.2) * 0.022 * Math.min(1, steps / 2) - at.y) * softly(8, dt);
+      at.y += (hill + EYES + Math.sin(stride * 4.2) * 0.022 * Math.min(1, steps / 2) - at.y) * softly(8, dt);
     }
     look.set(at.x + sine * Math.cos(pitch), at.y + Math.sin(pitch), at.z - cosine * Math.cos(pitch));
   };
@@ -171,14 +178,18 @@ export function makeFree(world) {
     zoom = 1;
     if (wanted == 'fly') {
       // on from the picture as it is, but not from far out
-      const height = clamp(camera.position.y, 40, 600),
+      const height = clamp(camera.position.y, hillAt(x, z) + 40, 600),
         back = clamp(Math.hypot(camera.position.x - x, camera.position.z - z), 0, 900);
       at.set(x - Math.sin(heading) * back, height, z + Math.cos(heading) * back);
       pitch = -Math.atan2(height, Math.max(back, height * 0.6)) * 0.8;
     } else if (wanted == 'walk') {
       // on the side where vehicles go the same way
       const aside = LEFT * Math.max(0, street.halfWidth - 1.4);
-      at.set(spot.x + Math.sin(heading - Math.PI / 2) * aside, EYES, spot.z - Math.cos(heading - Math.PI / 2) * aside);
+      at.set(
+        spot.x + Math.sin(heading - Math.PI / 2) * aside,
+        hillAt(spot.x, spot.z) + EYES,
+        spot.z - Math.cos(heading - Math.PI / 2) * aside,
+      );
     } else if (wanted == 'drive') {
       own = { ...city.traffic.addGuest(DRIVEN), pace: 0, steer: 0 };
       const [dirX, dirZ] = [Math.sin(heading), -Math.cos(heading)];
@@ -246,7 +257,7 @@ export function makeFree(world) {
       if (mode == 'fly') {
         const metres = -Math.log(factor) * clamp(at.y, 14, 500) * 1.6;
         moveBy(at, Math.sin(heading) * Math.cos(pitch) * metres, -Math.cos(heading) * Math.cos(pitch) * metres, 1.6, at.y);
-        at.y = clamp(at.y + Math.sin(pitch) * metres, FLY_LOWEST, HIGHEST);
+        at.y = clamp(at.y + Math.sin(pitch) * metres, hillAt(at.x, at.z) + FLY_LOWEST, HIGHEST);
       } else if (CHASE[mode]) zoom = clamp(zoom * factor, 0.6, 4);
     },
     /** Back to the map, from where the camera is */

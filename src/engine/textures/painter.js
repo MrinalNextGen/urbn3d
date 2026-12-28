@@ -38,6 +38,37 @@ export function makePainter(size, seed) {
     colours.ellipse(x, y, radiusX, radiusY, angle, 0, 7);
     colours.fill();
   };
+  /** Any form: draw makes the path. As a line it is on the colours and the kinds as well */
+  const shape = (draw, colour, kind = WALL) => {
+    for (const [context, style] of [
+      [colours, colour],
+      [kinds, `rgb(${kind},${kind},${kind})`],
+    ]) {
+      // prettier-ignore
+      context.fillStyle = style;
+      context.beginPath();
+      draw(context);
+      context.fill();
+    }
+  };
+  const line = (draw, width, colour, kind = WALL) => {
+    for (const [context, style] of [
+      [colours, colour],
+      [kinds, `rgb(${kind},${kind},${kind})`],
+    ]) {
+      // prettier-ignore
+      Object.assign(context, { strokeStyle: style, lineWidth: width });
+      context.beginPath();
+      draw(context);
+      context.stroke();
+    }
+  };
+  // a lattice of stone
+  const pattern = (x, y, width, height, step, colour) => {
+    colours.fillStyle = colour;
+    for (let at = x; at < x + width; at += step) colours.fillRect(at, y, 1.6, height);
+    for (let at = y; at < y + height; at += step) colours.fillRect(x, at, width, 1.6);
+  };
   const grit = (count, strength) => {
     for (let i = 0; i < count; i++) {
       const light = random() < 0.5 ? 0 : 255,
@@ -125,6 +156,7 @@ export function makePainter(size, seed) {
   };
   return {
     ...{ context: colours, random, box, shade, patch, grit, stains, glass, hood, sill, slab },
+    ...{ shape, line, pattern },
     ...{ airConditioner, laundry, railing, eachCell, eachStorey, pixels },
   };
 }

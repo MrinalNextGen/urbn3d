@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Ahmedabad"
+  },
+  "lat": 23.0225,
+  "lon": 72.5714,
+  "metresPerLon": 102506,
+  "metresPerLat": 110744,
+  "country": "IN",
+  "timeZone": "Asia/Kolkata",
+  "drivesOnRight": false,
+  "squares": [-10, -26, 24, 32],
+  "pictures": {
+    "soil": [-15500, -27500, 35000],
+    "land": [-43000, -55000, 90000]
+  }
+}

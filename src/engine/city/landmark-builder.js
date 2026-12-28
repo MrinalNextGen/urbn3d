@@ -99,13 +99,13 @@ export function makeBuilder(plain = PLAIN) {
     normals = [],
     colours = [],
     windowPlaces = [];
-  let middle = { x: 0, z: 0, cosine: 1, sine: 0 };
+  let middle = { x: 0, z: 0, up: 0, cosine: 1, sine: 0 };
 
-  /** Where the following pieces belong, and how they are turned */
-  const moveTo = (x, z, angle = 0) => (middle = { x, z, cosine: Math.cos(angle), sine: Math.sin(angle) });
+  /** Where the following pieces belong, how they are turned, and how high their floor is: on a hill */
+  const moveTo = (x, z, angle = 0, up = 0) => (middle = { x, z, up, cosine: Math.cos(angle), sine: Math.sin(angle) });
   const placed = ([x, y, z]) => [
     middle.x + x * middle.cosine - z * middle.sine,
-    y,
+    middle.up + y,
     middle.z + x * middle.sine + z * middle.cosine,
   ];
   const between = (p, q, share) => p.map((value, i) => value + (q[i] - value) * share);

@@ -1,7 +1,13 @@
 // Comes after building-size.glsl and the colours of the city (look.js): the paint, the roof and the kind of wall of a house
 
 // the pictures in textures/facades.js: 0 to 3 are homes, 4 and 5 flats, 6 to 8 offices, 10 a shed
+bool isOld; // in the old quarter
+void lookAround(vec2 place) {
+  isOld = height < 24.0 && isInQuarter(place);
+  if (isOld) isShed = false;
+}
 float wallPicture(float r) {
+  if (isOld) return 13.0;
   if (isShed) return 10.0;
   if (width * depth > 1500.0 && height > 13.0) return largeWall(r);
   if (height < 15.0) return floor(r * 3.999);
@@ -11,7 +17,7 @@ float wallPicture(float r) {
 }
 
 vec3 paintOf(float picture) {
-  vec3 tint = wallColour(chance.y);
+  vec3 tint = isOld ? quarterColour(chance.y) : wallColour(chance.y);
   if (picture > 4.5 && picture < 9.5) tint = mix(vec3(0.93, 0.93, 0.91), tint, 0.25);
   return tint * (0.76 + 0.24 * chance.x);
 }

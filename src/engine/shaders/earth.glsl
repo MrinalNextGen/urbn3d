@@ -101,6 +101,11 @@ vec3 earth(float green, float wooded, float builtUp, float away) {
     fine = noise(vWorld.xz * 0.42);
   vec2 inSoil = (vWorld.xz - uSoilArea.xy) / uSoilArea.z,
     soil = texture2D(uSoil, vec2(inSoil.x, 1.0 - inSoil.y)).rg * inside(vec4(uSoilArea.xy, uSoilArea.zz), 900.0);
+  if (HAS_QUARTER && isInQuarter(vWorld.xz)) {
+    // lanes and yards of stone between the old houses
+    soil.r *= 0.3;
+    density = max(density, 0.8);
+  }
   vec3 town = mix(vec3(0.152, 0.147, 0.126), vec3(0.166, 0.163, 0.15), smoothstep(0.35, 0.6, medium) * 0.7 + 0.3 * large);
   town = mix(town, vec3(0.225, 0.172, 0.116), soil.g * 0.7);
   town = mix(town, vec3(0.262, 0.246, 0.218), smoothstep(1000.0, 4200.0, away) * 0.8);

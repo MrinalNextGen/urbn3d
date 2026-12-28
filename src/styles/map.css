@@ -60,6 +60,8 @@ body:not(.city-ready) #view,
     600 13px 'Anek Latin Variable',
     'Anek Kannada Variable',
     'Anek Telugu Variable',
+    'Anek Bangla Variable',
+    'Anek Gujarati Variable',
     'Anek Devanagari Variable',
     sans-serif;
   fill: #1c2126;
@@ -92,6 +94,8 @@ body:not(.city-ready) #view,
     600 13px/17px 'Anek Latin Variable',
     'Anek Kannada Variable',
     'Anek Telugu Variable',
+    'Anek Bangla Variable',
+    'Anek Gujarati Variable',
     'Anek Devanagari Variable',
     sans-serif;
   color: var(--label);

@@ -279,6 +279,7 @@ export default {
     'Only to {place}': 'सिर्फ़ {place} तक',
     'platform {a}': 'प्लेटफ़ॉर्म {a}',
     'No more trains today. The first one tomorrow is at {time}.': 'आज और कोई ट्रेन नहीं। कल पहली ट्रेन {time} बजे है।',
+    'No more trains today. The next one is on {day} at {time}.': 'आज और कोई ट्रेन नहीं। अगली ट्रेन {day} को {time} बजे है।',
     Exits: 'निकास',
     View: 'दृश्य',
     Outside: 'बाहर',

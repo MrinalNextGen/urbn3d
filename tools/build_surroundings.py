@@ -1,4 +1,4 @@
-"""The drawn map: sea, lakes, parks, woods, campuses, runways -> map.bin. Names on it -> names.json. Footpaths -> paths.bin
+"""The drawn map: sea, lakes, parks, woods, campuses, runways -> map.bin. The ground -> soil.webp, land.webp. Names on it -> names.json. Footpaths -> paths.bin
 
   python tools/build_surroundings.py CITY WORK        (after build_city.py)
 
@@ -126,6 +126,24 @@ def write_paths(reader, city):
     print(count, 'paths', len(writer) // 1000, 'KB')
 
 
+def is_green(red, green, blue):
+    """From 0 to 1, how sure it is that something grows there: not only greener than the rest, as in a dry place the rest is brown"""
+    return np.clip((np.minimum(green - red, green - blue) + 2) / 20, 0, 1)
+
+
+def write_land(city, work, water):
+    """The land around the city, seen from far away: land.webp, red: how green, green: how built-up. The 3D view paints with these, not with the picture"""
+    size = 1024
+    red, green, blue = np.moveaxis(np.asarray(Image.open(work / 'land.png').convert('RGB')).astype(float), -1, 0)
+    west, north, side = city.pictures['land']
+    x, z = (start + (np.arange(size) + 0.5) * side / size for start in (west, north))
+    dry = ~shapely.contains_xy(water, x[None, :], z[:, None])
+    built = np.asarray(Image.open(work / 'built.png').resize((size, size), Image.BOX).filter(ImageFilter.GaussianBlur(1.5))).astype(float) / 255
+    sheet = np.stack([is_green(red, green, blue) * (1 - 0.7 * built) * dry, built * dry, np.zeros_like(built)], -1)
+    Image.fromarray((sheet * 255).astype(np.uint8)).save(city.data / 'land.webp', quality=74, method=6)
+    print('land: green', round(float(sheet[..., 0].mean()), 3), 'built-up', round(float(built.mean()), 3))
+
+
 def write_soil(city, work, water):
     """What the ground is made of, from the satellite picture: soil.webp, red: how green, green: how bare and bright."""
     size = 2048
@@ -196,6 +214,7 @@ def main():
     water = write_map(reader, city)
     shapely.prepare(water)
     write_soil(city, work, water)
+    write_land(city, work, water)
     write_names(reader, city)
     write_paths(reader, city)
 

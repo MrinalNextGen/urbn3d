@@ -279,6 +279,7 @@ export default {
     'Only to {place}': '{place} ವರೆಗೆ ಮಾತ್ರ',
     'platform {a}': 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ {a}',
     'No more trains today. The first one tomorrow is at {time}.': 'ಇಂದು ಇನ್ನು ರೈಲುಗಳಿಲ್ಲ. ನಾಳೆ ಮೊದಲ ರೈಲು {time} ಕ್ಕೆ.',
+    'No more trains today. The next one is on {day} at {time}.': 'ಇಂದು ಇನ್ನು ರೈಲುಗಳಿಲ್ಲ. ಮುಂದಿನ ರೈಲು {day} ರಂದು {time} ಕ್ಕೆ.',
     Exits: 'ನಿರ್ಗಮನಗಳು',
     View: 'ನೋಟ',
     Outside: 'ಹೊರಗೆ',
