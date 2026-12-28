@@ -15,7 +15,7 @@ You need [Node.js](https://nodejs.org) 22 or newer.
    npm run dev
    ```
 
-2. Open http://127.0.0.1:5190, or another city with `?city=mumbai`.
+2. Open http://127.0.0.1:5190, and click a city, or go there directly: http://127.0.0.1:5190/mumbai.
 3. Make a branch from `qa` and change what you like.
 4. Run `npm run check`: formatting, lint, tests and build. `CITY=mumbai npm test` tests another city.
 5. Open a pull request **to `qa`**, not to `main`. `main` only gets what was looked at there.

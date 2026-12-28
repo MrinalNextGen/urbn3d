@@ -28,6 +28,9 @@ These scripts make the files in `public/data/`. Two ways:
 | `build_terminals.py`    | Outlines, gates and planes for the terminals that have a model of their own                   |
 | `build_airport_town.py` | Streets, houses, trees and parked cars around an airport outside the city's squares           |
 
+`build_share.py` makes the small pictures of a city for the first page and for shared links, once `cities/NAME/pictures/` has `day.webp` and `night.webp`.
+`build_india.py` makes the outline of India.
+
 `find_buildings.py` lists the outlines around a point: a help for landmarks.
 
 If OpenStreetMap does not answer, wait some minutes and run the command again. Its servers are free for everybody, so do not run it in a loop.
