@@ -25,10 +25,11 @@ Places are in metres from the middle: x to the east, z to the south. With `npm r
 **The times and fares in `build.json` are examples.** Put in the published ones before you show a city to anyone: `first` and `last` train,
 `every`: minutes between trains in rush hours and outside, and `fares`: up to how many km, and the price. Where a weekend is different, add
 `"saturday"` or `"sunday"` to the line, with what changes: `{ "first": "9:00" }`, or `null` for a day without trains.
-A line that rests in the middle of the day has a `pause`: `["10:18", "16:06"]`. Where the price depends on the number of stations and not on
-the distance, add `"faresBy": "stations"` and write stations instead of km in `fares`.
 
 Without a metro there are no lines in `build.json`, and the app opens without the trip planner.
+
+A line that rests in the middle of the day has a `pause`: `["10:18", "16:06"]`. Where the price depends on the number of stations and not on
+the distance, add `"faresBy": "stations"` and write stations instead of km in `fares`.
 
 ## Its country
 
