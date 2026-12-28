@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Show your city, or ask something
+    url: https://github.com/prabhat-gp/urbn3d/discussions
+    about: Cities you built, questions and ideas
+  - name: Report a security problem
+    url: https://github.com/prabhat-gp/urbn3d/security/advisories/new
+    about: Privately, please

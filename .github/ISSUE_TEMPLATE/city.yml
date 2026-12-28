@@ -1,0 +1,25 @@
+name: Ask for a city
+description: Which city should be next?
+title: 'City: '
+labels: [new city]
+body:
+  - type: input
+    id: city
+    attributes:
+      label: City and country
+    validations:
+      required: true
+  - type: textarea
+    id: places
+    attributes:
+      label: Which places make it that city?
+      description: Up to ten landmarks, and what its buses, taxis and streets look like
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I will build it, or a part of it
+        - label: I know the city and can check names and looks

@@ -104,7 +104,7 @@ tests/
 
 ## Contributing
 
-Branch from `qa` and open the pull request to `qa`; `main` only gets what was checked there. Run `npm run check` first. The data of a city is about 20 MB and git keeps every version of it, so commit `public/data/` only when the data itself changed.
+Bugs, landmarks and whole cities are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) says how. Branch from `qa` and open the pull request to `qa`. Show the city you built in [Discussions](https://github.com/prabhat-gp/urbn3d/discussions).
 
 ## Licence
 

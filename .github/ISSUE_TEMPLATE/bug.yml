@@ -1,0 +1,29 @@
+name: Something is wrong
+description: It does not start, looks wrong, or shows a wrong name, time or fare
+labels: [bug]
+body:
+  - type: input
+    id: city
+    attributes:
+      label: City and place
+      placeholder: Delhi, near India Gate
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should be there instead?
+      description: Drag a picture in here if you can. For a wrong fact, add a link to the right one.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Windows laptop, Chrome 142
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: From the terminal, or the console of the browser (F12)
+      render: text
