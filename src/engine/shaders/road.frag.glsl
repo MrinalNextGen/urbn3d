@@ -12,8 +12,10 @@ void main() {
     close = 1.0 - smoothstep(40.0, 150.0, away),
     aside = abs(vRoad.x),
     halfWidth = vRoad.z,
-    isTwoWay = step(9.5, vRoad.w),
-    rank = vRoad.w - 10.0 * isTwoWay,
+    isEnd = step(19.5, vRoad.w), // round, without lines
+    look = vRoad.w - 20.0 * isEnd,
+    isTwoWay = step(9.5, look),
+    rank = look - 10.0 * isTwoWay,
     isMain = step(rank, 4.5),
     blur = max(fwidth(vRoad.x), 0.02),
     grain = noise(vWorld.xz * 0.55),
@@ -49,9 +51,9 @@ void main() {
     worn = 0.62 + 0.38 * smoothstep(0.3, 0.5, grain),
     dashes = smoothstep(0.0, 0.02, fract(vRoad.y / 9.0) - 0.62) * line(toLane, 0.06, blur) * step(aside, halfWidth - 2.6),
     edge = line(abs(aside - halfWidth + 2.1), 0.06, blur);
-  colour = mix(colour, vec3(0.62, 0.61, 0.58), detail * isMain * worn * max(dashes, edge * 0.8));
+  colour = mix(colour, vec3(0.62, 0.61, 0.58), detail * isMain * (1.0 - isEnd) * worn * max(dashes, edge * 0.8));
   // the largest have a strip in the middle, with a kerb and shrubs on it
-  float hasMiddle = isTwoWay * step(rank, 2.5) * detail,
+  float hasMiddle = isTwoWay * step(rank, 2.5) * (1.0 - isEnd) * detail,
     middle = 1.0 - smoothstep(0.62, 0.62 + blur, aside),
     shrubs = 1.0 - smoothstep(0.42, 0.42 + blur, aside),
     leaves = noise(vWorld.xz * 1.6) * 0.6 + stones * 0.4;
@@ -63,5 +65,8 @@ void main() {
   colour += vec3(1.0, 0.62, 0.28) * uNight * (isMain * 0.2 * exp(-toLamp * toLamp * 0.012) + 0.035);
   colour = wet(colour, vWorld, smoothstep(0.42, 0.62, patches) * (1.0 - pavement));
   float opacity = (1.0 - smoothstep(1700.0, 4600.0, away)) * (1.0 - smoothstep(halfWidth - blur, halfWidth, aside));
+  #ifdef ASPHALT
+  opacity *= 1.0 - smoothstep(halfWidth - strip - 0.09 - blur, halfWidth - strip - 0.09, aside); // the kerb stays
+  #endif
   gl_FragColor = vec4(finish(colour, vWorld), opacity);
 }

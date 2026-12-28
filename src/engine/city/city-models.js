@@ -136,6 +136,7 @@ export function makeCityModels({ textures, makeMaterial, makeShadowMaterial, add
     ),
     outlinedShadow = makeShadowMaterial(outlinedShadowVertex),
     roadMaterial = makeMaterial(roadVertex, roadFragment, onGround),
+    asphaltMaterial = makeMaterial(roadVertex, roadFragment, { ...onGround, defines: { ASPHALT: 1 } }),
     darkens = { ...onGround, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor },
     footMaterial = makeMaterial(buildingSize + footVertex, footFragment, darkens),
     uTrees = { value: textures.trees() },
@@ -147,7 +148,7 @@ export function makeCityModels({ textures, makeMaterial, makeShadowMaterial, add
       { uTrees },
     );
 
-  warm.first.push(near.body, outlinedMaterial, roadMaterial, treeMaterial);
+  warm.first.push(near.body, outlinedMaterial, roadMaterial, asphaltMaterial, treeMaterial);
   warm.soon.push(footMaterial, near.shadow, onRoofMaterial, outlinedShadow, treeShadowMaterial);
 
   const addCopies = (model, attributes, material, order) => {
@@ -199,6 +200,8 @@ export function makeCityModels({ textures, makeMaterial, makeShadowMaterial, add
     },
     addRoads(roads) {
       const mesh = addMesh(makeRoads(roads), roadMaterial, 3);
+      // all the asphalt comes after all the pavements, so no kerb runs across a junction
+      mesh.add(addMesh(mesh.geometry, asphaltMaterial, 3.1));
       mesh.visible = false;
       return mesh;
     },

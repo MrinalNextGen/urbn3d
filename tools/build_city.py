@@ -9,7 +9,7 @@ roads, and base.json: how built-up each 200 m square is, for the whole city. Far
 Units are metres from the middle of the city: x to the east, z to the south.
 """
 import base64, glob, json, math, multiprocessing as mp, os, pickle, struct, sys, time
-import numpy as np, pyarrow.parquet as pq, shapely
+import numpy as np, pyarrow.parquet as pq, shapely, shapely.ops
 from PIL import Image, ImageDraw
 from build_roads import main_roads
 from city import Hills, read_city
@@ -122,12 +122,40 @@ def q_high(h): return np.clip(np.round(np.sqrt(h / 200) * 255), 1, 255).astype(n
 
 
 ROAD = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4, 'residential': 5, 'unclassified': 5, 'living_street': 5, 'unknown': 5, 'service': 6}
+SHORT_TUNNEL = 90                                       # metres: an underpass. The 3D view has no road tunnels, and a gap in the street looks worse than a crossing
+def tunnels_cut(g, flags):
+    """the parts of a road that are not in a long tunnel. A flag without "between" counts for all of it"""
+    dark = [r.get('between') or [0, 1] for r in (flags or []) if 'is_tunnel' in (r['values'] or [])]; long = g.length
+    dark = [(a, b) for a, b in dark if (b - a) * long > SHORT_TUNNEL]
+    if not dark: return [g]
+    out, at = [], 0
+    for a, b in sorted(dark):
+        if a > at: out.append(shapely.ops.substring(g, at, a, normalized=True))
+        at = max(at, b)
+    if at < 1: out.append(shapely.ops.substring(g, at, 1, normalized=True))
+    return [p for p in out if p.length > 1]
+
+
+def joining(g, short):
+    """which of the short pieces lead from one road to another. Without them there are holes in the streets: between the two sides of an avenue, at a crossing"""
+    ends = shapely.points(np.vstack((shapely.get_coordinates(shapely.get_point(g, 0)), shapely.get_coordinates(shapely.get_point(g, -1))))); n = len(g); tree = shapely.STRtree(g); out = short.copy()
+    for _ in range(4):                                  # a row of short pieces goes when its last one leads nowhere
+        i = np.nonzero(out)[0]; free = np.zeros(n, bool)
+        for e in (0, n):
+            a, b = tree.query(ends[i + e], predicate='dwithin', distance=.3); ok = (b != i[a]) & (~short | out)[b]; free[np.setdiff1d(i, i[a[ok]])] = True
+        if not free.any(): break
+        out &= ~free
+    return out
+
+
 def roads(_):
     """polylines cut into 1 km cells: {cell: [(class, oneway, points)]}"""
     t = pq.read_table(f'{WORK}/ov/segment.parquet', columns=['class', 'subtype', 'geometry', 'access_restrictions', 'road_flags']); cl = t['class'].to_pylist(); sub = t['subtype'].to_pylist(); acc = t['access_restrictions'].to_pylist(); fl = t['road_flags'].to_pylist()
-    keep = np.array([s == 'road' and c in ROAD and not any('is_tunnel' in (f['values'] or []) for f in (r or [])) for s, c, r in zip(sub, cl, fl)]); idx = np.nonzero(keep)[0]
+    keep = np.array([s == 'road' and c in ROAD for s, c in zip(sub, cl)]); idx = np.nonzero(keep)[0]
     one = lambda a: any(r['access_type'] == 'denied' and r.get('when') and r['when'].get('heading') == 'backward' and not r['when'].get('mode') for r in (a or []))
-    code = np.array([ROAD[cl[i]] for i in idx]); ow = np.array([one(acc[i]) for i in idx]); g = shapely.transform(shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)[idx]), to_m); L = shapely.length(g); ok = (L > 12) & ~((code == 6) & (L < 45)); g, code, ow = g[ok], code[ok], ow[ok]
+    code = np.array([ROAD[cl[i]] for i in idx]); ow = np.array([one(acc[i]) for i in idx]); g = shapely.transform(shapely.from_wkb(t['geometry'].to_numpy(zero_copy_only=False)[idx]), to_m)
+    parts = [tunnels_cut(s, fl[i]) if fl[i] else [s] for s, i in zip(g, idx)]; n = [len(p) for p in parts]; g, code, ow = np.array([s for p in parts for s in p]), np.repeat(code, n), np.repeat(ow, n)
+    L = shapely.length(g); short = (L <= 12) | ((code == 6) & (L < 45)); ok = ~short | joining(g, short); say('short pieces', int(short.sum()), 'that join streets', int(ok[short].sum())); g, code, ow = g[ok], code[ok], ow[ok]
     cells = {}
     for c in range(7):
         for w in (False, True):
@@ -186,8 +214,8 @@ def trees(cells, mask, solid, rng, far_from_line, hills):
 
 if __name__ == '__main__':
     os.makedirs(f'{OUT}/city', exist_ok=True); net = json.load(open(f'{WORK}/net.json')); look = height_map()
-    saved = f'{WORK}/shapes.pkl'                        # reading the raw files is the slow part; delete this file after a new download
-    if os.path.exists(saved): B, cells = pickle.load(open(saved, 'rb'))[:2]
+    saved = f'{WORK}/shapes.pkl'                        # reading the raw files is the slow part; delete this file after a new download. A change in this script makes it anew
+    if os.path.exists(saved) and os.path.getmtime(saved) > os.path.getmtime(__file__): B, cells = pickle.load(open(saved, 'rb'))[:2]
     else:
         with mp.get_context('spawn').Pool(2) as pool:
             r = pool.map_async(roads, [0]); B = np.vstack(pool.map(boxes, [(0, 2), (1, 2)])); cells = r.get()[0]
