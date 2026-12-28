@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8')),
   INDIA = readJson('src/home/india.json'),
-  LABEL_LEFT = ['jaipur', 'bangalore']; // the others have their name on the right
+  LABEL_LEFT = ['jaipur', 'bangalore', 'mumbai'], // the others have their name on the right
+  ASIDE = { mumbai: [-0.26, -0.2], pune: [0, 0.3], hyderabad: [0.25, 0.12] }; // so close that their pins stand a little aside: in sizes of a pin
 
 /** [{ id, name: { en, hi }, lat, lon, isIndian }] */
 export const CITIES = readdirSync('cities')
@@ -44,8 +45,11 @@ const pinOf = (city) => {
   const { west, north, perLon, perLat, size } = INDIA,
     left = ((city.lon - west) * perLon) / size[0],
     top = ((north - city.lat) * perLat) / size[1],
-    side = LABEL_LEFT.includes(city.id) ? ' left' : '';
-  return `<a class="pin${side}" data-city="${city.id}" href="./${city.id}" style="left:${(left * 100).toFixed(2)}%;top:${(top * 100).toFixed(2)}%">${pictureOf(city.id)}${named(city, 'b')}</a>`;
+    side = LABEL_LEFT.includes(city.id) ? ' left' : '',
+    [right, down] = ASIDE[city.id] ?? [0, 0],
+    at = (share, aside) =>
+      aside ? `calc(${(share * 100).toFixed(2)}% + var(--size) * ${aside})` : `${(share * 100).toFixed(2)}%`;
+  return `<a class="pin${side}" data-city="${city.id}" href="./${city.id}" style="left:${at(left, right)};top:${at(top, down)}">${pictureOf(city.id)}${named(city, 'b')}</a>`;
 };
 const mapHtml = () => {
   const [wide, high] = INDIA.size,
